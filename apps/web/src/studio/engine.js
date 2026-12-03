@@ -19,7 +19,7 @@ export function createStudio(root, host, options) {
    <div class="brand">
     <div class="logo">RI</div>
     <div><div class="brand-t">RIHRP Research Studio</div><div class="brand-s" title="RIHRP = Research Inspiration &amp; Hypothesis Refinement Platform"><b>R</b>esearch <b>I</b>nspiration &amp; <b>H</b>ypothesis <b>R</b>efinement <b>P</b>latform<br>研究着想・仮説洗練プラットフォーム</div></div>
-    <span class="offbadge">Offline Demo</span>
+    <span class="offbadge">Production</span>
    </div>
    <div class="topr">
     <div class="gprog" title="研究フローの全体進捗"><span>全体進捗</span><span class="bar"><i id="gbar" style="width:0"></i></span><b id="gpct">0%</b></div>
@@ -30,7 +30,7 @@ export function createStudio(root, host, options) {
     <span class="saveState" id="saveState">—</span>
    </div>
   </header>
-  <div class="notice"><b>オフライン・シミュレーション：</b>本アプリの「AIエージェント」はブラウザ内のJavaScriptによるルールベース処理で、AIモデルによる推論ではありません。内蔵の研究資料・事例はすべて<b>架空の模擬データ</b>です。評価値は例示指標であり、科学的な真偽や新規性を保証しません。</div>
+  <div class="notice"><b>本番環境：</b>研究フローの自動進行はルールベース処理です。03〜05 の「AI支援」は外部のAIモデルを使用し、内容は<b>採用前に確認</b>できます。内蔵のサンプル資料は例示用で、評価値は参考指標です。</div>
   <div class="layout">
    <nav id="nav" aria-label="画面ナビゲーション"></nav>
    <main id="main"></main>
@@ -1153,12 +1153,12 @@ function debateCtrls(){
  const rem=P.debate.length-P.debateShown;
  return(RT.playing?`<button class="btn" data-act="pausePlay">⏸ 再生を停止</button>`:`<button class="btn pri" data-act="playDebate"${rem?'':' disabled'}>▶ 討論を再生${rem?`（残り${rem}）`:''}</button>`)+
   `<button class="btn" data-act="showAll"${rem?'':' disabled'}>⏭ すべて表示</button><button class="btn" data-act="regenDebate">↻ 討論を再生成</button>`+
-  `<button class="btn" data-act="aiDebate"${RT.aiDebateBusy?' disabled':''}>${RT.aiDebateBusy?'✦ 生成中…':'✦ AIで討論を生成（試行）'}</button>`;
+  `<button class="btn" data-act="aiDebate"${RT.aiDebateBusy?' disabled':''}>${RT.aiDebateBusy?'✦ 生成中…':'✦ AIで討論を生成（β）'}</button>`;
 }
 function viewDebate(){
  const head=pageHead('03','複数AI討論（Multi-Agent AI Collaboration Studio）','8体の専門エージェントが根拠・批判・検証方法・代替仮説を時系列で議論します。途中で反論や条件変更を入力すると、ルールの範囲内で応答と評価が変化します。',`<span class="acts" id="debCtrls">${debateCtrls()}</span>`);
  if(!P.debate.length&&!RT.aiDebate)return head+staleBanner()+emptyBox('◎','まだ討論が行われていません。討論には構造化・文献調査・根拠検証・批判レビュー等の前工程が必要です。','debate','前工程を含めて即時実行');
- const aiPreview=RT.aiDebate?`<div class="banner acc no-print"><span><b>AI生成の討論（試行）</b>　${RT.aiDebate.messages.length}件 / ${esc(RT.aiDebate.meta.model)}（${esc(RT.aiDebate.meta.prompt_version)}）</span><span class="acts"><button class="btn sm pri" data-act="aiDebateAdopt">この討論を採用</button><button class="btn sm" data-act="aiDebateDiscard">破棄</button></span></div>`+
+ const aiPreview=RT.aiDebate?`<div class="banner acc no-print"><span><b>AI生成の討論（β）</b>　${RT.aiDebate.messages.length}件 / ${esc(RT.aiDebate.meta.model)}（${esc(RT.aiDebate.meta.prompt_version)}）</span><span class="acts"><button class="btn sm pri" data-act="aiDebateAdopt">この討論を採用</button><button class="btn sm" data-act="aiDebateDiscard">破棄</button></span></div>`+
   `<section class="card no-print"><h2>AI生成のプレビュー <span class="cnt">採用前に内容を確認</span></h2>${RT.aiDebate.messages.map(m=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(AGENTS[m.agent]?AGENTS[m.agent].name:m.agent)}</b> <span class="chip">${esc(m.kind)}</span><div style="margin-top:4px">${esc(m.text)}</div>${(m.evidenceIds||[]).length?`<div class="muted" style="font-size:11px">根拠: ${m.evidenceIds.map(esc).join(', ')}</div>`:''}</div>`).join('')}</section>`:'';
  const aiNote=P.debateAi?`<p class="hint no-print">この討論は AI 生成（${esc(P.debateAi.model)} / ${esc(P.debateAi.promptVersion)} / ${esc(P.debateAi.generatedAt)}）を採用したものです。</p>`:'';
  const st=stances(P);const cs=consensus(P);const F=FIELDS[A(P).field];
@@ -1177,13 +1177,13 @@ function viewDebate(){
 
 // ----- 04 evidence -----
 function viewEvidence(){
- const acts=`<button class="btn" data-act="importEv">資料を取込（.txt/.csv/.json）</button><button class="btn" data-act="toggleAddEv">＋ 手動で追加</button><button class="btn" data-act="aiCritique"${RT.aiCritiqueBusy?' disabled':''}>${RT.aiCritiqueBusy?'✦ 提案中…':'✦ AIで批判を提案（試行）'}</button>`;
+ const acts=`<button class="btn" data-act="importEv">資料を取込（.txt/.csv/.json）</button><button class="btn" data-act="toggleAddEv">＋ 手動で追加</button><button class="btn" data-act="aiCritique"${RT.aiCritiqueBusy?' disabled':''}>${RT.aiCritiqueBusy?'✦ 提案中…':'✦ AIで批判を提案（β）'}</button>`;
  const head=pageHead('04','根拠・反証','内蔵の架空資料とローカルから取り込んだ資料を整理し、信頼性・関連度の評価、批判レビュー、棄却条件、検証計画、研究倫理・安全の確認を行います。',acts);
  const ev=P.evidence;
  const addForm=RT.showAddEv?`<div class="addform"><b>資料を手動で追加</b><label class="f">タイトル</label><input type="text" id="ae_title">
   <div class="row"><div><label class="f">種別</label><select class="in" id="ae_type">${EV_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div><div><label class="f">発表年</label><input type="number" id="ae_year" value="${new Date().getFullYear()}"></div><div><label class="f">標本数・事例数</label><input type="number" id="ae_n" placeholder="不明なら空欄"></div><div><label class="f">立場</label><select class="in" id="ae_stance"><option value="support">支持</option><option value="contradict">反証</option><option value="neutral" selected>中立</option></select></div></div>
   <label class="f">概要</label><textarea id="ae_sum" rows="2"></textarea><div class="acts" style="margin-top:10px"><button class="btn pri" data-act="addEv">追加する</button><button class="btn" data-act="toggleAddEv">閉じる</button></div></div>`:'';
- const aiCrit=RT.aiCritique?`<div class="banner acc no-print"><span><b>AI生成の批判（試行）</b>　${RT.aiCritique.items.length}件 / ${esc(RT.aiCritique.meta.model)}（${esc(RT.aiCritique.meta.prompt_version)}）</span><span class="acts"><button class="btn sm pri" data-act="aiCritiqueAdopt">この批判を採用</button><button class="btn sm" data-act="aiCritiqueDiscard">破棄</button></span></div><p class="hint no-print">採用すると重要度「低」・未対応で追加されます。重要度は採用後に変更してください。</p>`:'';
+ const aiCrit=RT.aiCritique?`<div class="banner acc no-print"><span><b>AI生成の批判（β）</b>　${RT.aiCritique.items.length}件 / ${esc(RT.aiCritique.meta.model)}（${esc(RT.aiCritique.meta.prompt_version)}）</span><span class="acts"><button class="btn sm pri" data-act="aiCritiqueAdopt">この批判を採用</button><button class="btn sm" data-act="aiCritiqueDiscard">破棄</button></span></div><p class="hint no-print">採用すると重要度「低」・未対応で追加されます。重要度は採用後に変更してください。</p>`:'';
  const aiCritList=RT.aiCritique?`<div class="no-print">${RT.aiCritique.items.map(i=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="chip">${esc(i.cat)}</span> ${esc(i.text)}${i.sug?`<div class="muted" style="font-size:12px">提案：${esc(i.sug)}</div>`:''}</div>`).join('')}</div>`:'';
  if(!ev.length&&!P.critiques)return head+staleBanner()+addForm+aiCrit+aiCritList+emptyBox('▤','まだ資料調査が行われていません。','critic','根拠調査〜批判レビューまで即時実行');
  const sup=ev.filter(e=>e.stance==='support').length,con=ev.filter(e=>e.stance==='contradict').length;const avg=avgRel(activeEv(P));
@@ -1226,9 +1226,9 @@ function radarSVG(cands){
  return`<svg class="radar" viewBox="0 0 360 300" style="width:100%;max-width:440px;height:auto" role="img" aria-label="仮説比較レーダーチャート">${g}</svg>`;
 }
 function viewCompare(){
- const acts=`<button class="btn" data-act="regenCand">↻ 新しい仮説を再生成</button><button class="btn" data-act="aiCandidate"${RT.aiCandidateBusy?' disabled':''}>${RT.aiCandidateBusy?'✦ 提案中…':'✦ AIで候補を提案（試行）'}</button>`;
+ const acts=`<button class="btn" data-act="regenCand">↻ 新しい仮説を再生成</button><button class="btn" data-act="aiCandidate"${RT.aiCandidateBusy?' disabled':''}>${RT.aiCandidateBusy?'✦ 提案中…':'✦ AIで候補を提案（β）'}</button>`;
  const head=pageHead('05','新仮説比較','仮説創出AIが組合せルールで提示した研究方向と主仮説を、5つの例示指標で比較します。研究者は候補を採択・保留・却下・修正でき、採択した仮説を主仮説として研究フローを再実行できます。',acts);
- const aiCand=RT.aiCandidate?`<div class="banner acc no-print"><span><b>AI生成の候補（試行）</b>　${RT.aiCandidate.items.length}件 / ${esc(RT.aiCandidate.meta.model)}（${esc(RT.aiCandidate.meta.prompt_version)}）</span><span class="acts"><button class="btn sm pri" data-act="aiCandidateAdopt">この候補を採用</button><button class="btn sm" data-act="aiCandidateDiscard">破棄</button></span></div><p class="hint no-print">採用後に既存の採点ロジックで再評価します（AI は採点しません）。</p><div class="no-print">${RT.aiCandidate.items.map(i=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="chip">${esc(i.type)}</span> ${esc(i.text)}<div class="muted" style="font-size:11.5px">変数：${i.vars.map(esc).join('・')}${(i.evidenceIds||[]).length?`　根拠: ${i.evidenceIds.map(esc).join(', ')}`:''}</div></div>`).join('')}</div>`:'';
+ const aiCand=RT.aiCandidate?`<div class="banner acc no-print"><span><b>AI生成の候補（β）</b>　${RT.aiCandidate.items.length}件 / ${esc(RT.aiCandidate.meta.model)}（${esc(RT.aiCandidate.meta.prompt_version)}）</span><span class="acts"><button class="btn sm pri" data-act="aiCandidateAdopt">この候補を採用</button><button class="btn sm" data-act="aiCandidateDiscard">破棄</button></span></div><p class="hint no-print">採用後に既存の採点ロジックで再評価します（AI は採点しません）。</p><div class="no-print">${RT.aiCandidate.items.map(i=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="chip">${esc(i.type)}</span> ${esc(i.text)}<div class="muted" style="font-size:11.5px">変数：${i.vars.map(esc).join('・')}${(i.evidenceIds||[]).length?`　根拠: ${i.evidenceIds.map(esc).join(', ')}`:''}</div></div>`).join('')}</div>`:'';
  if(!P.candidates||!P.candidates.length)return head+staleBanner()+aiCand+emptyBox('◈','まだ新しい仮説が生成されていません。','evaluate','前工程を含めて即時実行');
  const cs=P.candidates;const w=P.weights;
  if(!RT.cmpSel||!RT.cmpSel.every(id=>cs.some(c=>c.id===id)))RT.cmpSel=cs.slice(0,4).map(c=>c.id);
@@ -1350,7 +1350,7 @@ root.addEventListener('click',async e=>{
   case'runUpTo':runUpTo(k);break;
   case'aiDebate':{if(RT.aiDebateBusy)return;if(!P.hypothesis.trim()){toast('研究仮説を入力してください');return}
    RT.aiDebateBusy=true;render();
-   try{const r=await host.generateDebate(P.id);RT.aiDebate=r;log(`✦ AI討論を生成（${r.messages.length}件、${r.meta.model}）`);decide('AI討論を生成（試行）')}
+   try{const r=await host.generateDebate(P.id);RT.aiDebate=r;log(`✦ AI討論を生成（${r.messages.length}件、${r.meta.model}）`);decide('AI討論を生成（β）')}
    catch(e){toast('AI討論を生成できません：'+((e&&e.message)||'未設定'))}
    finally{RT.aiDebateBusy=false;render()}break}
   case'aiDebateAdopt':{const r=RT.aiDebate;if(!r)return;stopPlay();
@@ -1360,7 +1360,7 @@ root.addEventListener('click',async e=>{
   case'aiDebateDiscard':RT.aiDebate=null;render();break;
   case'aiCritique':{if(RT.aiCritiqueBusy)return;if(!P.hypothesis.trim()){toast('研究仮説を入力してください');return}
    RT.aiCritiqueBusy=true;render();
-   try{const r=await host.generateCritiques(P.id);RT.aiCritique=r;log(`✦ AI批判を提案（${r.items.length}件、${r.meta.model}）`);decide('AI批判を提案（試行）')}
+   try{const r=await host.generateCritiques(P.id);RT.aiCritique=r;log(`✦ AI批判を提案（${r.items.length}件、${r.meta.model}）`);decide('AI批判を提案（β）')}
    catch(e){toast('AI批判を提案できません：'+((e&&e.message)||'未設定'))}
    finally{RT.aiCritiqueBusy=false;render()}break}
   case'aiCritiqueAdopt':{const r=RT.aiCritique;if(!r)return;
@@ -1370,7 +1370,7 @@ root.addEventListener('click',async e=>{
   case'aiCritiqueDiscard':RT.aiCritique=null;render();break;
   case'aiCandidate':{if(RT.aiCandidateBusy)return;if(!P.hypothesis.trim()){toast('研究仮説を入力してください');return}
    RT.aiCandidateBusy=true;render();
-   try{const r=await host.generateCandidates(P.id);RT.aiCandidate=r;log(`✦ AI候補を提案（${r.items.length}件、${r.meta.model}）`);decide('AI候補を提案（試行）')}
+   try{const r=await host.generateCandidates(P.id);RT.aiCandidate=r;log(`✦ AI候補を提案（${r.items.length}件、${r.meta.model}）`);decide('AI候補を提案（β）')}
    catch(e){toast('AI候補を提案できません：'+((e&&e.message)||'未設定'))}
    finally{RT.aiCandidateBusy=false;render()}break}
   case'aiCandidateAdopt':{const r=RT.aiCandidate;if(!r)return;

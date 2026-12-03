@@ -62,13 +62,13 @@ test("S-01/S-02/S-09/S-10 シェル（トップバー・警告ノート・6ス�
 
   // トップバー（ブランド・バッジ）
   await expect(page.locator(".topbar .brand-t")).toHaveText("RIHRP Research Studio");
-  await expect(page.locator(".topbar .offbadge")).toHaveText("Offline Demo");
+  await expect(page.locator(".topbar .offbadge")).toHaveText("Production");
 
   // 警告ノート（プロトタイプの文言）
   const notice = page.locator(".notice");
-  await expect(notice).toContainText("オフライン・シミュレーション");
+  await expect(notice).toContainText("本番環境");
   await expect(notice).toContainText("ルールベース処理");
-  await expect(notice).toContainText("架空の模擬データ");
+  await expect(notice).toContainText("サンプル資料");
   await expect(notice).toContainText("科学的な真偽や新規性を保証しません");
 
   // ナビ 6 ステップの番号とラベル
