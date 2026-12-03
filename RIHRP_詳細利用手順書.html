@@ -1057,6 +1057,7 @@ body.demo-on .welcome{display:none}
         <button class="dc" id="dNext" type="button" title="次の解説（→）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-next"/></svg></button>
         <button class="dc red" id="dStop" type="button" title="停止（Esc）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-stop"/></svg> 停止</button>
         <button class="dc" id="dAudio" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-audio"/></svg> 音声 ON</button>
+        <button class="dc" id="dTest" type="button" title="テスト音声を再生して確認"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-audio"/></svg> 音声テスト</button>
         <button class="dc" id="dCap" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cc"/></svg> 字幕 ON</button>
         <select class="dc" id="dRate" aria-label="話す速さ"><option value="0.85">ゆっくり</option><option value="1">標準</option><option value="1.15">少し速く</option><option value="1.3">速く</option></select>
         <select class="dc" id="dVoiceSel" aria-label="ナレーターの声"></select>
@@ -1188,6 +1189,7 @@ var demoBtn=$('#demoBtn'),demoLbl=$('#demoLbl');
 var bPause=$('#dPause'),bAudio=$('#dAudio'),bCap=$('#dCap'),sRate=$('#dRate'),sVoice=$('#dVoiceSel');
 var spot=$('#spot'),cursor=$('#cursor');
 var hasTTS=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+var inFrame=false;try{inFrame=window.self!==window.top}catch(e){inFrame=true}
 
 /* voice selection: prefer natural female Japanese voices */
 var FEMALE=[/Nanami/i,/Aoi/i,/Mayu/i,/Shiori/i,/Google\s*日本語/i,/Kyoko/i,/O-?ren/i,/Haruka/i,/Ayumi/i,/Sayaka/i,/Hikari/i,/Mizuki/i,/Female/i,/女性/];
@@ -1199,12 +1201,14 @@ function refreshVoices(){
   sVoice.innerHTML='';
   if(!vs.length){var o=document.createElement('option');o.textContent=hasTTS?'日本語音声なし（字幕のみ）':'音声合成に非対応';o.value='';sVoice.appendChild(o);D.voice=null;dVoice.textContent='音声：字幕のみで再生';return}
   vs.forEach(function(v){var o=document.createElement('option');o.value=v.voiceURI;o.textContent=(rank(v)<200?'♀ ':MALE.test(v.name)?'♂ ':'')+v.name.replace(/Microsoft\s*/,'').replace(/\s*-\s*Japanese.*$/,'');sVoice.appendChild(o)});
-  var pick=vs.filter(function(v){return v.voiceURI===D.voiceURI})[0]||vs[0];
-  D.voice=pick;sVoice.value=pick.voiceURI;dVoice.textContent='ナレーター：'+pick.name;
+  var bad=D.badVoices||{};var ok=vs.filter(function(v){return !bad[v.voiceURI]});if(!ok.length)ok=vs;
+  var curURI=D.voice?D.voice.voiceURI:'';
+  var pick=ok.filter(function(v){return v.voiceURI===curURI})[0]||ok.filter(function(v){return v.voiceURI===D.voiceURI})[0]||ok[0];
+  D.voice=pick;sVoice.value=pick.voiceURI;dVoice.textContent='ナレーター：'+pick.name+'（日本語音声 '+vs.length+'件）';
 }
 if(hasTTS){refreshVoices();if(speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',refreshVoices);else speechSynthesis.onvoiceschanged=refreshVoices;setTimeout(refreshVoices,600);setTimeout(refreshVoices,2000)}
 else refreshVoices();
-sVoice.addEventListener('change',function(){var v=jaVoices().filter(function(x){return x.voiceURI===sVoice.value})[0];if(v){D.voice=v;D.voiceURI=v.voiceURI;store.set(KEY+'.voice',v.voiceURI);dVoice.textContent='ナレーター：'+v.name;if(D.running&&!D.paused)replaySentence()}});
+sVoice.addEventListener('change',function(){var v=jaVoices().filter(function(x){return x.voiceURI===sVoice.value})[0];if(v){if(D.badVoices)delete D.badVoices[v.voiceURI];D.okVoice=false;D.voice=v;D.voiceURI=v.voiceURI;store.set(KEY+'.voice',v.voiceURI);dVoice.textContent='ナレーター：'+v.name;if(D.running&&!D.paused)replaySentence()}});
 
 function note(m){dNote.textContent=m;clearTimeout(note.t);note.t=setTimeout(function(){dNote.textContent=''},7000)}
 function syncCtl(){
@@ -1284,20 +1288,50 @@ function speakSentence(){
   D.est=Math.max(1.6,said.length*0.135/D.rate);
   progLoop(tok);
   var done=function(){if(tok!==D.token)return;clearTimers();setSubProgress(1);document.body.classList.remove('speaking');D.si++;D.timer=setTimeout(function(){if(tok===D.token)speakSentence()},240)};
-  if(!D.audio||!hasTTS||!D.voice){
-    if(D.audio&&!D._warned){D._warned=true;note(hasTTS?'日本語の音声が見つからないため、字幕だけで再生します（Edge や Chrome では日本語の女性音声を選べます）。':'このブラウザは音声合成に対応していないため、字幕だけで再生します。')}
+  if(!D.audio||!hasTTS||D.ttsDead){
+    if(D.audio&&!D._warned&&!D._failNoted){D._warned=true;note(!hasTTS?'このブラウザは音声合成に対応していないため、字幕だけで再生します。Edge か Chrome でお試しください。':inFrame?'プレビュー画面の中では音声が使えない場合があります。ファイルをダウンロードし、Edge か Chrome で直接開いてください（字幕で続けます）。':'日本語の音声が見つかりません。Edge で開くか、Windows の［設定］→［時刻と言語］→［音声］で日本語の音声を追加してください（字幕で続けます）。')}
     document.body.classList.add('speaking');
     D.timer=setTimeout(done,D.est*1000+300);return;
   }
-  var u=new SpeechSynthesisUtterance(said);
-  u.lang='ja-JP';u.voice=D.voice;u.rate=D.rate;u.pitch=rank(D.voice)<200?1.04:1.12;u.volume=1;
-  u.onstart=function(){if(tok!==D.token)return;document.body.classList.add('speaking');D.t0=performance.now()};
-  u.onboundary=function(ev){if(tok!==D.token)return;if(typeof ev.charIndex==='number')D.bRatio=Math.min(.97,(ev.charIndex+(ev.charLength||1))/said.length)};
-  u.onend=done;
-  u.onerror=function(ev){if(tok!==D.token)return;if(ev&&(ev.error==='interrupted'||ev.error==='canceled'))return;note('音声の再生に失敗したため、字幕で続けます。');D.timer=setTimeout(done,D.est*1000)};
-  try{speechSynthesis.cancel()}catch(e){}
-  setTimeout(function(){if(tok!==D.token)return;try{speechSynthesis.speak(u)}catch(e){D.timer=setTimeout(done,D.est*1000)}},60);
-  D.watch=setTimeout(function(){if(tok===D.token){try{speechSynthesis.cancel()}catch(e){}done()}},(D.est*2.6+5)*1000);
+  var tries=0;
+  var attempt=function(){
+    tries++;
+    var started=false;
+    var u=new SpeechSynthesisUtterance(said);
+    u.lang='ja-JP';if(D.voice)u.voice=D.voice;u.rate=D.rate;u.pitch=D.voice&&rank(D.voice)<200?1.04:1.12;u.volume=1;
+    window.__rihrpUtter=u; /* keep a reference: Chrome may GC the utterance and drop onend */
+    u.onstart=function(){if(tok!==D.token)return;started=true;D.okVoice=true;document.body.classList.add('speaking');D.t0=performance.now()};
+    u.onboundary=function(ev){if(tok!==D.token)return;if(typeof ev.charIndex==='number')D.bRatio=Math.min(.97,(ev.charIndex+(ev.charLength||1))/said.length)};
+    u.onend=function(){if(tok!==D.token)return;if(!started&&!D.okVoice&&tries<2&&switchVoice()){attempt();return}done()};
+    u.onerror=function(ev){if(tok!==D.token)return;var e=ev&&ev.error;if(e==='interrupted'||e==='canceled')return;
+      if(tries<2&&switchVoice()){note('声「'+(D.voice?D.voice.name:'')+'」に切り替えて再生します。');attempt();return}
+      speechFailed(e);D.timer=setTimeout(done,D.est*1000)};
+    try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){speechFailed('exception');D.timer=setTimeout(done,D.est*1000);return}
+    /* silent-failure watchdog: speech never started */
+    clearTimeout(D.watch);
+    D.watch=setTimeout(function(){
+      if(tok!==D.token||started)return;
+      try{speechSynthesis.cancel()}catch(e){}
+      if(tries<2&&switchVoice()){attempt();return}
+      speechFailed('no-start');done();
+    },D.okVoice?(D.est*2.6+5)*1000:4500);
+    if(D.okVoice){clearTimeout(D.watch);D.watch=setTimeout(function(){if(tok===D.token){try{speechSynthesis.cancel()}catch(e){}done()}},(D.est*2.6+5)*1000)}
+  };
+  attempt();
+}
+/* pick another Japanese voice (local voices first) after a failure */
+function switchVoice(){
+  var cur=D.voice?D.voice.voiceURI:'';D.badVoices=D.badVoices||{};if(cur)D.badVoices[cur]=1;
+  var vs=jaVoices().filter(function(v){return !D.badVoices[v.voiceURI]}).sort(function(a,b){return (b.localService?1:0)-(a.localService?1:0)||rank(a)-rank(b)});
+  if(!vs.length)return false;
+  D.voice=vs[0];sVoice.value=D.voice.voiceURI;dVoice.textContent='ナレーター：'+D.voice.name;return true;
+}
+function speechFailed(code){
+  D.ttsDead=true;
+  if(D._failNoted)return;D._failNoted=true;
+  if(!jaVoices().length&&!inFrame){note('日本語の音声で再生できませんでした。Edge で開くか、Windows の［設定］→［時刻と言語］→［音声］で日本語の音声を追加してください（字幕で続けます）。');return}
+  note(inFrame?'プレビュー画面の中では音声が再生されない場合があります。ファイルをダウンロードし、Edge か Chrome で直接開いてください（字幕で続けます）。'
+    :'音声を再生できませんでした（'+code+'）。パソコンの音量・ミュート、ブラウザのタブのミュートを確認し、下の「音声テスト」をお試しください（字幕で続けます）。');
 }
 function replaySentence(){cancelSpeech();speakSentence()}
 
@@ -1316,8 +1350,27 @@ function startDemo(fromPage){
   document.body.classList.add('demo-on');
   demoBtn.classList.add('run');demoLbl.textContent='解説を停止';demoBtn.querySelector('use').setAttribute('href','#i-stop');
   syncCtl();
-  if(hasTTS&&!D.voice)refreshVoices();
+  if(hasTTS){refreshVoices();unlockSpeech()}
+  D._failNoted=false;D.ttsDead=false;
   setTimeout(function(){fit();applyStep()},60);
+}
+/* must run synchronously inside the click/key handler: unlocks audio on Chrome/Edge/Safari */
+function unlockSpeech(){
+  if(!hasTTS||!D.audio)return;
+  try{speechSynthesis.cancel();speechSynthesis.resume();var u=new SpeechSynthesisUtterance('。');u.lang='ja-JP';u.volume=0.01;if(D.voice)u.voice=D.voice;window.__rihrpUnlock=u;speechSynthesis.speak(u)}catch(e){}
+}
+function testVoice(){
+  if(!hasTTS){note('このブラウザは音声合成に対応していません。Edge か Chrome でお試しください。');return}
+  refreshVoices();
+  var n=jaVoices().length;
+  try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}
+  var u=new SpeechSynthesisUtterance('音声テストです。この声が聞こえれば、自動解説の音声は正常です。');
+  u.lang='ja-JP';if(D.voice)u.voice=D.voice;u.rate=D.rate;u.volume=1;window.__rihrpTest=u;
+  var ok=false;
+  u.onstart=function(){ok=true;D.okVoice=true;note('再生中：'+(D.voice?D.voice.name:'既定の声')+'（日本語音声 '+n+'件）')};
+  u.onerror=function(ev){note('音声テストに失敗しました（'+(ev&&ev.error||'error')+'）。日本語音声 '+n+'件。別の声を選んで再度お試しください。')};
+  try{speechSynthesis.speak(u)}catch(e){}
+  setTimeout(function(){if(!ok)note(inFrame?'音声が始まりません。プレビュー画面ではなく、ダウンロードしたファイルを Edge か Chrome で直接開いてください。':n?'音声が始まりません。音量・ミュート設定を確認するか、右の声の一覧から別の声（ローカルの声）を選んでください。':'日本語の音声が見つかりません。Edge で開くか、Windows の設定で日本語の音声を追加してください。')},4000);
 }
 function stopDemo(){
   cancelSpeech();D.running=false;D.paused=false;D.target=null;
@@ -1343,10 +1396,11 @@ function prevStep(){if(!D.running)return;cancelSpeech();D.paused=false;syncCtl()
 demoBtn.addEventListener('click',function(){if(D.running)stopDemo();else startDemo(cur)});
 $('#dRestart').addEventListener('click',function(){cancelSpeech();if(!D.running){startDemo(0);return}D.paused=false;syncCtl();D.idx=0;applyStep()});
 bPause.addEventListener('click',togglePause);
+var bTest=$('#dTest');if(bTest)bTest.addEventListener('click',testVoice);
 $('#dPrev').addEventListener('click',prevStep);
 $('#dNext').addEventListener('click',nextStep);
 $('#dStop').addEventListener('click',stopDemo);
-bAudio.addEventListener('click',function(){D.audio=!D.audio;store.set(KEY+'.audio',D.audio?'1':'0');syncCtl();if(D.running&&!D.paused)replaySentence()});
+bAudio.addEventListener('click',function(){D.audio=!D.audio;D.ttsDead=false;D._failNoted=false;if(D.audio)unlockSpeech();store.set(KEY+'.audio',D.audio?'1':'0');syncCtl();if(D.running&&!D.paused)replaySentence()});
 bCap.addEventListener('click',function(){D.cap=!D.cap;store.set(KEY+'.cap',D.cap?'1':'0');syncCtl()});
 sRate.addEventListener('change',function(){D.rate=parseFloat(sRate.value)||1;store.set(KEY+'.rate',String(D.rate));if(D.running&&!D.paused)replaySentence()});
 setTimeout(function(){var w=$('.welcome');if(w&&!D.running)w.style.display='none'},16000);
