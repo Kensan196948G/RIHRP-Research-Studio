@@ -49,8 +49,25 @@
 - 復元訓練: 全 11 表の件数一致（users 2 / projects 8 / audit 195）
 - 外部監視（Cloudflare Worker）: `ok: true` / 200
 
+## 5. AI 批判・候補の実キー実行（04・05）
+
+プロジェクト `護岸の洗掘抑制`（allowlist 対象）で実施。
+
+| 項目 | 04 批判 | 05 候補 |
+|---|---|---|
+| エンドポイント | `POST …/ai/critiques` | `POST …/ai/candidates` |
+| HTTP | **200** | **200** |
+| model / prompt | `claude-opus-5-5` / `studio-critique-v1` | `claude-opus-5-5` / `studio-candidates-v1` |
+| 生成件数 | 6 | 5 |
+| 応答時間 | 23,086 ms | 16,839 ms |
+| tokens | input 1,761 / output 2,102 | input 2,256 / output 1,772 |
+| 監査 | `ai.critique_requested`（19:55:16） | `ai.candidate_requested`（19:57:25） |
+| 採用の保存 | `PUT /research` 200、document v46・批判 10 件 | `PUT /research` 200、document v47・候補 9 件（`AI提案`） |
+
+- 批判は採用時に「重要度：低・未対応」で追加される設計どおり。
+- 候補は採用時に既存ロジックで採点される（AI は採点しない）。
+
 ## 残課題
 
 - 異常系の検証（allowlist 外の 403、401、ログイン 429、空仮説 422、バージョン競合）
-- AI 支援の 04 批判・05 候補の本番実行
 - 配備後のリロード案内を運用手順に追加するか検討（旧バンドル対策）
