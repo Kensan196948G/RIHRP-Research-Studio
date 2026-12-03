@@ -36,3 +36,6 @@ tmp/
 # Playwright
 apps/web/test-results/
 apps/web/playwright-report/
+
+# wrangler のローカル状態（デプロイ成果物ではない）
+.wrangler/
