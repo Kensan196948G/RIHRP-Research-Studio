@@ -220,9 +220,36 @@ journalctl --user -u rihrp-restore-check.service -n 50 --no-pager
 |---|---|
 | プロセスの自動再起動 | 実装済み（`Restart=on-failure`、`RestartSec=3`） |
 | 同一ホストからの 5 分間隔チェック | 実装済み（`rihrp-healthcheck.timer`） |
+| 合成監視（同一ホスト） | 実装済み（`synthetic_check.sh`: 公開 URL・トンネル接続数・バックアップ鮮度・ディスク） |
 | 失敗時の記録（journal / alerts.log） | 実装済み（`alert.sh`） |
-| 外部合成監視（別ホスト・外形サービス） | **未実装**（別ホストからの監視と通知先の選定が必要） |
-| ダッシュボード / アラート配信 | **未設定**（`RIHRP_ALERT_WEBHOOK` を設定すると webhook 通知） |
+| 外部合成監視（別ホスト・外形サービス） | **未実装**（ホスト全体の停止は検知できない。別ホストまたは外形サービスが必要） |
+| アラート配信 | `RIHRP_ALERT_WEBHOOK` 設定時に Slack 互換 JSON を POST（未設定時は journal と alerts.log のみ） |
+
+5 分チェックの内容（`rihrp-healthcheck.sh` が順に実行）:
+
+1. `health_check.sh` — アプリの `/healthz` と `/readyz`
+2. `synthetic_check.sh` — 公開 URL（302/200）・`cloudflared_tunnel_ha_connections` >= 1・
+   最新バックアップ manifest が 36 時間以内・ルート FS 使用率 < 90%
+   - 閾値は `RIHRP_MAX_BACKUP_AGE_HOURS` / `RIHRP_MAX_DISK_PCT` で変更できる
+3. 失敗時は `alert.sh` が `[synthetic]` として通知する
+
+### 7.1 アラート通知先（webhook）
+
+`~/.config/rihrp/rihrp.conf` に追記する。5 分チェックは毎回設定を読み直すため、**再起動は不要**:
+
+```bash
+RIHRP_ALERT_WEBHOOK=https://hooks.slack.com/services/...
+```
+
+- ペイロード: `{"text": "[RIHRP] <source>: <message> (<timestamp>)"}`（Slack 互換）
+- 送信失敗は journal に残り、その回のチェックは失敗扱いになる
+- 動作確認（通知先にテスト送信）:
+
+```bash
+RIHRP_ALERT_WEBHOOK=<url> infra/native/alert.sh test "通知テスト"
+```
+
+- **ホスト自体が落ちた場合はこの監視では検知できない**。別ホスト/外形サービスからの監視を併用する。
 
 ## 8. 監査ログの保持（365 日・削除は承認制）
 
