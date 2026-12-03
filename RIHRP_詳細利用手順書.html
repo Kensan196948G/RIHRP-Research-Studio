@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="RIHRP Research Studio の詳細利用手順書（自動解説デモ付き）">
+<title>RIHRP Research Studio 詳細利用手順書</title>
+<style>
+:root{
+  --sidew:272px;--toph:58px;
+  --ac:#4D6BFE;--ac2:#14b8a6;--ac3:#f59e0b;
+  --bg:#f3f6fb;--card:#ffffff;--ink:#0f172a;--ink2:#334155;--mut:#5b6b85;--line:#e2e8f2;
+  --soft:#eef2ff;--soft2:#e7fbf6;
+  --ok:#059669;--okb:#d1fae5;--warn:#b45309;--warnb:#fef3c7;--bad:#dc2626;--badb:#fee2e2;--muteb:#eef2f7;
+  --side1:#0a1124;--side2:#0f1d3a;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 10px 28px -20px rgba(15,23,42,.45);
+  --r:14px;
+  --code:#0b1224;
+}
+body.ops{
+  --ac:#22d3ee;--ac2:#a78bfa;--ac3:#fbbf24;
+  --bg:#0b1020;--card:#121a30;--ink:#e8eefc;--ink2:#c3cee6;--mut:#8b9ac0;--line:#24304d;
+  --soft:#16223f;--soft2:#13283a;
+  --ok:#34d399;--okb:rgba(52,211,153,.14);--warn:#fbbf24;--warnb:rgba(251,191,36,.14);--bad:#f87171;--badb:rgba(248,113,113,.15);--muteb:#1b2440;
+  --side1:#060a16;--side2:#0b1328;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 14px 30px -22px rgba(0,0,0,.9);
+  --code:#060b18;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Segoe UI",Meiryo,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,select{font:inherit}
+.app{display:grid;grid-template-columns:var(--sidew) minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+
+/* ---------------- side ---------------- */
+.side{position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:16px 12px 10px;color:#c7d2e8;
+  background:radial-gradient(380px 260px at 0% 0%,color-mix(in srgb,var(--ac) 38%,transparent),transparent 62%),
+  radial-gradient(420px 320px at 100% 100%,color-mix(in srgb,var(--ac2) 26%,transparent),transparent 62%),
+  linear-gradient(170deg,var(--side1),var(--side2) 55%,var(--side1));border-right:1px solid rgba(255,255,255,.06)}
+.side::before{content:"";position:absolute;top:-120px;right:-160px;width:380px;height:380px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--ac) 35%,transparent),transparent 65%);filter:blur(28px);animation:drift 16s ease-in-out infinite alternate;pointer-events:none}
+.side::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000,transparent 40%);pointer-events:none}
+@keyframes drift{to{transform:translate(-50px,60px) scale(1.15)}}
+.brand{position:relative;z-index:1;display:flex;align-items:center;gap:11px;padding:0 4px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.logo{width:44px;height:44px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(140deg,var(--ac),var(--ac2));box-shadow:0 10px 26px -12px var(--ac),inset 0 1px 0 rgba(255,255,255,.35);animation:floaty 6s ease-in-out infinite}
+.logo svg{width:25px;height:25px}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-3deg)}}
+.b-t{font-size:14.5px;font-weight:800;color:#fff;line-height:1.2;letter-spacing:.01em}
+.b-s{font-size:11px;color:#9fb0d4;margin-top:3px;display:flex;align-items:center;gap:6px}
+.b-s em{font-style:normal;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:99px;background:color-mix(in srgb,var(--ac) 30%,transparent);color:#dbe6ff}
+.nav{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;gap:1px;padding-top:8px}
+.ng{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.12em;color:#6f82a8;padding:7px 10px 2px;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.ng::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.12),transparent)}
+.ni{flex:1 1 0;min-height:21px;max-height:33px;display:flex;align-items:center;gap:9px;width:100%;padding:0 9px;border:0;border-radius:10px;background:transparent;color:#a9b8d6;font-size:12.6px;text-align:left;cursor:pointer;position:relative;
+  transition:background .2s,color .2s,transform .2s}
+.ni:hover{background:rgba(255,255,255,.06);color:#fff;transform:translateX(3px)}
+.ni .i{width:16px;height:16px;flex:0 0 auto;transition:transform .3s}
+.ni .no{margin-left:auto;white-space:nowrap;flex:0 0 auto;font-size:10px;font-variant-numeric:tabular-nums;color:#6f82a8}
+.ni .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ni.on{color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 38%,transparent),color-mix(in srgb,var(--ac) 6%,transparent));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent)}
+.ni.on::before{content:"";position:absolute;left:-12px;top:20%;bottom:20%;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(var(--ac),var(--ac2));box-shadow:0 0 12px var(--ac)}
+.ni.on .i{transform:scale(1.15);color:color-mix(in srgb,var(--ac) 60%,#fff)}
+.ni.on .no{color:#c9d6f5}
+.ni.seen .no::after{content:" ✓";color:#34d399}
+.ni.talk .i{animation:talk 1s ease-in-out infinite}
+@keyframes talk{50%{transform:scale(1.3)}}
+.side-foot{position:relative;z-index:1;flex:0 0 auto;margin-top:6px;padding:8px 6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:10.5px;color:#8396bd;display:flex;align-items:center;gap:8px}
+.pulse{width:8px;height:8px;border-radius:50%;background:#34d399;flex:0 0 auto;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+
+/* ---------------- main ---------------- */
+.main{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;
+  background:radial-gradient(900px 460px at 95% -10%,color-mix(in srgb,var(--ac) 12%,transparent),transparent 62%),
+  radial-gradient(700px 400px at 0% 110%,color-mix(in srgb,var(--ac2) 12%,transparent),transparent 58%),var(--bg)}
+.top{flex:0 0 var(--toph);display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(10px);position:relative;z-index:5}
+.crumb{min-width:0;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--ink);font-weight:800}
+.pg{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;padding:3px 9px;border:1px solid var(--line);border-radius:99px}
+.prog{flex:1;min-width:60px;max-width:360px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2));box-shadow:0 0 12px var(--ac);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.tb{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:10px;height:34px;min-width:34px;padding:0 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;transition:transform .15s,border-color .15s}
+.tb:hover{transform:translateY(-1px);border-color:var(--ac)}
+.tb svg{width:16px;height:16px}
+.spacer{flex:1}
+.demo-btn{border:0;border-radius:12px;height:38px;padding:0 15px;display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;
+  background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac2) 70%,var(--ac)));box-shadow:0 10px 24px -12px var(--ac);position:relative;overflow:hidden;transition:transform .18s,filter .18s}
+.demo-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.demo-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.demo-btn svg{width:17px;height:17px}
+.demo-btn.run{background:linear-gradient(135deg,#ef4444,#f97316)}
+.kbd-hint{font-size:10.5px;color:var(--mut);white-space:nowrap}
+.kbd-hint b{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 5px;margin:0 1px;font-weight:700;color:var(--ink2);background:var(--card)}
+
+/* ---------------- stage ---------------- */
+.stage-wrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:1240px;height:720px;transform-origin:0 0}
+.page{position:absolute;inset:0;display:none;flex-direction:column;padding:22px 28px 22px}
+.page.on{display:flex;animation:pin .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pin{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.ph{flex:0 0 auto;display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.ph .num{flex:0 0 auto;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:21px;letter-spacing:.02em;position:relative;
+  background:linear-gradient(140deg,var(--ac),var(--ac2));box-shadow:0 12px 26px -14px var(--ac)}
+.ph .num::after{content:"";position:absolute;inset:-5px;border-radius:20px;border:2px dashed color-mix(in srgb,var(--ac) 45%,transparent);animation:spin 18s linear infinite}
+.ph .num svg{position:absolute;right:-8px;bottom:-8px;width:26px;height:26px;padding:4px;border-radius:9px;background:var(--card);color:var(--ac);box-shadow:var(--shadow)}
+.ph .tt{min-width:0}
+.ph .grp{font-size:11.5px;font-weight:800;color:var(--ac);letter-spacing:.14em}
+.ph h2{margin:2px 0 3px;font-size:27px;line-height:1.2;letter-spacing:.01em}
+.ph .lead{margin:0;font-size:14.5px;color:var(--mut);line-height:1.55}
+.pb{flex:1;min-height:0;display:grid;gap:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* layout helpers */
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.gs{display:grid;gap:12px;min-height:0}
+.r2{grid-template-rows:auto minmax(0,1fr)}.r3{grid-template-rows:minmax(0,1fr) auto}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.sp2{grid-column:span 2}.sp3{grid-column:span 3}.sp4{grid-column:span 4}
+.grow{flex:1;min-height:0}
+.col>.card:last-child{flex:1 1 auto}
+
+/* cards */
+.card{position:relative;min-height:0;display:flex;flex-direction:column;gap:7px;padding:13px 15px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;
+  transition:transform .2s,box-shadow .2s,border-color .2s}
+.card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--ac) 45%,var(--line))}
+.page.on .card,.page.on .fx{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0) * 70ms + 80ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.card h3{margin:0;font-size:16px;line-height:1.35;display:flex;align-items:center;gap:8px}
+.card h4{margin:2px 0 0;font-size:12.5px;color:var(--ink2)}
+.card p{margin:0;font-size:13.8px;line-height:1.62;color:var(--mut)}
+.card ul,.card ol{margin:0;padding-left:18px;font-size:13.6px;line-height:1.6;color:var(--mut)}
+.card li+li{margin-top:1px}
+.card b,.card strong{color:var(--ink)}
+.ci{width:34px;height:34px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;color:var(--ac);
+  background:linear-gradient(140deg,var(--soft),var(--soft2));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.ci svg{width:18px;height:18px}
+.card:hover .ci{transform:rotate(-8deg) scale(1.1)}
+.hd{display:flex;align-items:center;gap:10px}
+.hd h3{flex:1;min-width:0}
+.card.accent{border-color:color-mix(in srgb,var(--ac) 40%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 9%,var(--card)),var(--card) 60%)}
+.card.dark{background:linear-gradient(150deg,#0e1730,#14254a);border-color:#22345e;color:#dbe5f7}
+.card.dark p,.card.dark li{color:#aebcdc}.card.dark b{color:#fff}.card.dark h3{color:#fff}
+.mut{color:var(--mut)}
+.sm{font-size:12.4px!important}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--ac);white-space:nowrap;letter-spacing:.02em}
+.tag.ok{background:var(--okb);color:var(--ok)}.tag.warn{background:var(--warnb);color:var(--warn)}.tag.bad{background:var(--badb);color:var(--bad)}.tag.mute{background:var(--muteb);color:var(--mut)}
+.kbd{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--card);color:var(--ink2);line-height:1.6}
+code,.mono{font-family:"JetBrains Mono","Cascadia Code",Consolas,"Noto Sans Mono CJK JP",monospace;font-size:.92em}
+code{background:var(--muteb);border-radius:5px;padding:0 4px;color:var(--ink2)}
+.callout{display:flex;gap:10px;align-items:flex-start;padding:10px 13px;border-radius:12px;font-size:13.4px;line-height:1.6;border:1px solid;min-height:0}
+.callout svg{width:18px;height:18px;flex:0 0 auto;margin-top:1px}
+.callout.note{background:color-mix(in srgb,var(--ac) 8%,var(--card));border-color:color-mix(in srgb,var(--ac) 30%,var(--line));color:var(--ink2)}
+.callout.note svg{color:var(--ac)}
+.callout.warn{background:var(--warnb);border-color:color-mix(in srgb,var(--warn) 35%,transparent);color:var(--ink2)}
+.callout.warn svg{color:var(--warn)}
+.callout.bad{background:var(--badb);border-color:color-mix(in srgb,var(--bad) 30%,transparent);color:var(--ink2)}
+.callout.bad svg{color:var(--bad)}
+.callout b{color:var(--ink)}
+
+/* tables */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13.2px;color:var(--ink2)}
+.tbl th{text-align:left;font-size:12px;font-weight:800;color:var(--mut);letter-spacing:.04em;padding:6px 8px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--soft) 60%,transparent)}
+.tbl th:first-child{border-top-left-radius:8px}.tbl th:last-child{border-top-right-radius:8px}
+.tbl td{padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{transition:background .15s}
+.tbl tbody tr:hover{background:color-mix(in srgb,var(--ac) 6%,transparent)}
+.page.on .tbl tbody tr{animation:rowin .45s ease both;animation-delay:calc(var(--i,0) * 55ms + 200ms)}
+@keyframes rowin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.y{color:var(--ok);font-weight:900}.n{color:color-mix(in srgb,var(--mut) 55%,transparent)}
+.c{text-align:center!important}
+
+/* code block */
+.code{margin:0;background:var(--code);color:#cfe1ff;border-radius:11px;padding:20px 12px 10px;font-size:12.4px;line-height:1.55;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid rgba(255,255,255,.07);position:relative}
+.code .cm{color:#6b7fa6}.code .k{color:#7dd3fc}.code .s{color:#86efac}.code .v{color:#fbbf24}
+.code::before{content:"";position:absolute;left:12px;top:7px;width:34px;height:8px;background:radial-gradient(circle at 4px 4px,#f87171 3px,transparent 3.5px),radial-gradient(circle at 17px 4px,#fbbf24 3px,transparent 3.5px),radial-gradient(circle at 30px 4px,#34d399 3px,transparent 3.5px)}
+.caret::after{content:"▋";color:var(--ac);animation:blink 1s steps(1) infinite;margin-left:2px}
+@keyframes blink{50%{opacity:0}}
+
+/* flow chain */
+.chain{display:flex;align-items:stretch;gap:0;min-height:0}
+.chain .st{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 6px;position:relative}
+.chain .st .bub{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--ac),var(--ac2));box-shadow:0 10px 22px -12px var(--ac);position:relative}
+.chain .st .bub svg{width:24px;height:24px}
+.page.on .chain .st .bub{animation:bob 3s ease-in-out infinite;animation-delay:calc(var(--i,0) * .35s)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.chain .st b{font-size:14px;color:var(--ink)}
+.chain .st span{font-size:12.4px;color:var(--mut);line-height:1.45}
+.chain .ar{flex:0 0 34px;align-self:flex-start;margin-top:30px;height:4px;position:relative;
+  background:repeating-linear-gradient(90deg,var(--ac) 0 7px,transparent 7px 12px);background-size:24px 4px;animation:march 1s linear infinite;border-radius:2px;opacity:.8}
+.chain .ar::after{content:"";position:absolute;right:-3px;top:-5px;border:7px solid transparent;border-left:9px solid var(--ac2);border-right:0}
+@keyframes march{to{background-position:24px 0}}
+
+/* status dots */
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.dot.ok{background:#10b981;box-shadow:0 0 0 0 rgba(16,185,129,.6);animation:pulse 2s infinite}
+.dot.warn{background:#f59e0b}.dot.bad{background:#ef4444;animation:pulse 1.4s infinite}.dot.mute{background:#94a3b8}
+
+/* progress bars */
+.bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:var(--w,50%);border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.page.on .bar i{animation:fillw 1.6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 150ms + 300ms)}
+@keyframes fillw{from{width:0}}
+.bar.loop i{animation:loopw 3.2s ease-in-out infinite!important;animation-delay:calc(var(--i,0) * .4s)!important}
+@keyframes loopw{0%{width:0}60%,85%{width:var(--w)}100%{width:var(--w);opacity:.4}}
+
+/* counters / stats */
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat .v{font-size:28px;font-weight:900;line-height:1.05;background:linear-gradient(120deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:13px;margin-left:2px}
+.stat .l{font-size:11.5px;color:var(--mut);font-weight:700}
+
+/* mock window */
+.mock{border-radius:12px;border:1px solid var(--line);background:var(--card);overflow:hidden;display:flex;flex-direction:column;min-height:0;box-shadow:var(--shadow)}
+.mock .mt{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:7px 10px;background:linear-gradient(90deg,#0f2a2e,#12343a);color:#e6f6f4;font-size:11px}
+.mock .mt .lg{width:20px;height:20px;border-radius:6px;background:linear-gradient(140deg,#14b8a6,#4D6BFE);display:grid;place-items:center;font-size:9px;font-weight:900}
+.mock .mt .pill{font-size:9px;font-weight:800;padding:1px 6px;border-radius:99px;background:#fbbf24;color:#422006}
+.mock .mb{flex:1;min-height:0;display:flex}
+.mock .mn{flex:0 0 118px;padding:8px 6px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:3px;background:color-mix(in srgb,var(--soft) 50%,var(--card))}
+.mock .mn i{display:flex;align-items:center;gap:6px;font-style:normal;font-size:10.5px;padding:4px 6px;border-radius:6px;color:var(--ink2)}
+.mock .mn i.on{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ink);font-weight:800}
+.mock .mn i u{text-decoration:none;font-size:9px;font-weight:900;color:var(--ac);width:16px}
+.mock .mc{flex:1;min-width:0;padding:10px;display:flex;flex-direction:column;gap:7px}
+.sk{height:8px;border-radius:5px;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,transparent),var(--line));background-size:200% 100%;animation:shimmer 1.8s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+/* tiles for status (4 verdicts etc) */
+.tile{border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);min-height:0}
+.tile .tk{display:flex;align-items:center;gap:7px;font-weight:800;font-size:14px}
+.tile p{margin:0;font-size:13px;line-height:1.55;color:var(--mut)}
+.tile.ok{border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:linear-gradient(160deg,var(--okb),var(--card) 70%)}
+.tile.warn{border-color:color-mix(in srgb,var(--warn) 40%,transparent);background:linear-gradient(160deg,var(--warnb),var(--card) 70%)}
+.tile.bad{border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:linear-gradient(160deg,var(--badb),var(--card) 70%)}
+.tile.mute{background:linear-gradient(160deg,var(--muteb),var(--card) 70%)}
+
+/* misc animated svg helpers */
+.svgfx .dash{stroke-dasharray:8 7;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-30}}
+.svgfx .draw{stroke-dasharray:1000;stroke-dashoffset:1000}
+.page.on .svgfx .draw{animation:draw 2.2s ease forwards;animation-delay:calc(var(--i,0) * .25s + .2s)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.svgfx .pop{transform-box:fill-box;transform-origin:center}
+.page.on .svgfx .pop{animation:popin .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i,0) * 120ms + 200ms)}
+@keyframes popin{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+.svgfx .spinner{transform-box:fill-box;transform-origin:center;animation:spin 8s linear infinite}
+.svgfx .breath{transform-box:fill-box;transform-origin:center;animation:breath 2.6s ease-in-out infinite}
+@keyframes breath{50%{transform:scale(1.08);opacity:.75}}
+.svgfx text{font-family:inherit}
+.float{animation:floaty 5s ease-in-out infinite}
+.spin{animation:spin 6s linear infinite}
+.wig{animation:wig 2.4s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes wig{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-4deg)}}
+.shine{position:relative;overflow:hidden}
+.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-100%);animation:shine 4s ease-in-out infinite;pointer-events:none}
+
+/* steps list (numbered) */
+.steps{list-style:none;margin:0;padding:0!important;display:flex;flex-direction:column;gap:7px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:9px;align-items:flex-start;font-size:13.6px!important;line-height:1.55;color:var(--ink2)!important}
+.steps li::before{content:counter(s);flex:0 0 22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff;background:linear-gradient(140deg,var(--ac),var(--ac2));margin-top:1px}
+.page.on .steps li{animation:rowin .45s ease both;animation-delay:calc(var(--i,0) * 90ms + 250ms)}
+
+/* key value */
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;font-size:13.2px;line-height:1.5;margin:0}
+.kv dt{color:var(--mut);font-weight:700;white-space:nowrap}
+.kv dd{margin:0;color:var(--ink2);min-width:0;overflow-wrap:anywhere}
+
+/* inline icons & svg color helpers */
+.ic{width:16px;height:16px;flex:0 0 auto;vertical-align:-3px}
+.ci .ic{width:18px;height:18px}
+h3 .ic{color:var(--ac)}
+.f-ac{fill:var(--ac)}.f-ac2{fill:var(--ac2)}.f-ac3{fill:var(--ac3)}.f-card{fill:var(--card)}.f-soft{fill:var(--soft)}.f-ink{fill:var(--ink)}.f-ink2{fill:var(--ink2)}.f-mut{fill:var(--mut)}.f-line{fill:var(--line)}.f-bg{fill:var(--bg)}
+.f-ok{fill:var(--ok)}.f-warn{fill:var(--warn)}.f-bad{fill:var(--bad)}.f-okb{fill:var(--okb)}.f-warnb{fill:var(--warnb)}.f-badb{fill:var(--badb)}
+.s-ac{stroke:var(--ac)}.s-ac2{stroke:var(--ac2)}.s-ac3{stroke:var(--ac3)}.s-line{stroke:var(--line)}.s-mut{stroke:var(--mut)}.s-ok{stroke:var(--ok)}.s-warn{stroke:var(--warn)}.s-bad{stroke:var(--bad)}.s-card{stroke:var(--card)}.s-ink{stroke:var(--ink)}
+.f-gA{fill:url(#gA)}.s-gA{stroke:url(#gA)}
+svg text{font-family:inherit}
+.svgbox{width:100%;height:100%;display:block}
+
+/* ---------------- demo bar ---------------- */
+.demo{flex:0 0 auto;display:none;flex-direction:column;gap:6px;padding:9px 16px 11px;border-top:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg,rgba(9,14,30,.96),rgba(6,10,22,.98));color:#e2e8f5;position:relative;z-index:6}
+body.demo-on .demo{display:flex;animation:barin .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes barin{from{transform:translateY(100%);opacity:0}}
+.d-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.d-badge{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:3px 10px 3px 4px;border-radius:99px;background:rgba(255,255,255,.07);color:#cfe0ff}
+.avatar{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#f472b6,#a78bfa);color:#fff}
+.avatar svg{width:14px;height:14px}
+.d-step{font-size:11px;color:#8fa3c8;font-variant-numeric:tabular-nums;min-width:60px}
+.d-voice{font-size:10.5px;color:#8fa3c8;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#dbe5f7;border-radius:9px;height:28px;padding:0 9px;font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s}
+.dc:hover{background:rgba(255,255,255,.14)}
+.dc svg{width:14px;height:14px}
+.dc[aria-pressed="false"]{opacity:.5}
+.dc.red{border-color:rgba(239,68,68,.5);color:#fecaca}
+select.dc{padding:0 6px;max-width:220px}
+select.dc option{color:#0f172a}
+.d-sub{display:flex;align-items:center;gap:12px;min-height:50px}
+.eq{display:inline-flex;align-items:flex-end;gap:3px;height:22px;flex:0 0 auto}
+.eq i{width:3px;height:100%;border-radius:2px;background:linear-gradient(180deg,#f9a8d4,#a78bfa);transform:scaleY(.3);transform-origin:bottom}
+body.speaking .eq i{animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.15s!important}.eq i:nth-child(3){animation-delay:.3s!important}.eq i:nth-child(4){animation-delay:.45s!important}.eq i:nth-child(5){animation-delay:.6s!important}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.sub{flex:1;min-width:0;font-size:clamp(15px,1.45vw,20px);line-height:1.55;font-weight:700;letter-spacing:.02em;color:rgba(255,255,255,.42);text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.sub .h{color:#fff}
+.sub .h:last-of-type{color:#fde68a}
+body.cap-off .sub{visibility:hidden}
+.d-prog{height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+.d-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f472b6,#a78bfa,#60a5fa);transition:width .3s}
+.d-note{font-size:10.5px;color:#fbbf24;min-height:0}
+
+/* spotlight + cursor */
+#spot{position:fixed;z-index:40;pointer-events:none;border-radius:16px;opacity:0;
+  box-shadow:0 0 0 3px var(--ac),0 0 0 9999px rgba(8,12,28,.30),0 0 30px 6px color-mix(in srgb,var(--ac) 60%,transparent);
+  transition:left .7s cubic-bezier(.2,.8,.2,1),top .7s cubic-bezier(.2,.8,.2,1),width .7s cubic-bezier(.2,.8,.2,1),height .7s cubic-bezier(.2,.8,.2,1),opacity .4s}
+#spot.on{opacity:1}
+#spot::after{content:"";position:absolute;inset:-3px;border-radius:18px;border:2px solid var(--ac);animation:ring 1.6s ease-out infinite}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(1.06);opacity:0}}
+#cursor{position:fixed;z-index:41;width:30px;height:30px;left:50%;top:50%;pointer-events:none;opacity:0;
+  transition:left .9s cubic-bezier(.45,.05,.2,1),top .9s cubic-bezier(.45,.05,.2,1),opacity .3s;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+#cursor.on{opacity:1}
+#cursor svg{width:30px;height:30px}
+#cursor::after{content:"";position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;border:2px solid var(--ac);opacity:0}
+#cursor.click::after{animation:clk .6s ease-out}
+@keyframes clk{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(2)}}
+
+/* welcome overlay */
+.welcome{position:absolute;right:16px;top:10px;z-index:7;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;
+  background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);box-shadow:var(--shadow);font-size:12px;color:var(--ink2);animation:rise .6s .8s both}
+.welcome .avatar{width:30px;height:30px}
+.welcome .avatar svg{width:18px;height:18px}
+.welcome button{border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:14px}
+body.demo-on .welcome{display:none}
+
+/* responsive */
+@media (max-width:1100px){:root{--sidew:226px}.kbd-hint{display:none}.ni{font-size:11.8px}}
+@media (max-width:820px){:root{--sidew:62px}.b-t,.b-s,.ni .lb,.ni .no,.ng,.side-foot span:last-child{display:none}.ni{justify-content:center;padding:0}.brand{justify-content:center}.ng{height:6px;padding:0}
+  .crumb,.prog{display:none}.d-voice{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}}
+@media print{
+  html,body{overflow:visible;height:auto}
+  .side,.top,.demo,#spot,#cursor,.welcome{display:none!important}
+  .app{display:block;height:auto}.main{overflow:visible}
+  .stage-wrap{overflow:visible}.stage{position:static;transform:none!important;width:1240px;height:auto}
+  .page{position:relative;display:flex!important;height:720px;page-break-after:always;animation:none!important}
+  .page *{animation:none!important}
+  .page{zoom:.84}
+  @page{size:A4 landscape;margin:8mm}
+}
+
+</style>
+</head>
+<body class="usage" data-key="rihrp-usage">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ac)"/><stop offset="1" style="stop-color:var(--ac2)"/></linearGradient>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6"/></symbol>
+<symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5L20 3"/><path d="M17 6l3 3"/><path d="M14 9l3 3"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-tasks" viewBox="0 0 24 24"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5"/><path d="M3.5 12l1.2 1.2L7 11"/><circle cx="5" cy="18" r="1.4"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4v16"/><path d="M17 4v16"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 20L9 12l10-8z"/><path d="M5 19V5"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+<symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 21h14"/><path d="M3 7h18"/><path d="M6 7l-3 7a3 3 0 0 0 6 0z"/><path d="M18 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+<symbol id="i-radar" viewBox="0 0 24 24"><path d="M12 2l9 6.5-3.4 10.5H6.4L3 8.5z"/><path d="M12 7l4.6 3.3-1.7 5.2H9.1l-1.7-5.2z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></symbol>
+<symbol id="i-doccheck" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8.5 14.5l2.3 2.3 4.7-4.7"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 4.9L19 9.8l-5.1 1.9L12 16.6l-1.9-4.9L5 9.8l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4"/><path d="M12 17.2v.1"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10"/><path d="M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01"/><path d="M7 17.5h.01"/><path d="M11 6.5h6"/><path d="M11 17.5h6"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+<symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 8.5v7"/><path d="M18 11.5c0 4-6 3-10.5 5.5"/></symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+<symbol id="i-bug" viewBox="0 0 24 24"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M19 7l-3 2"/><path d="M5 7l3 2"/><path d="M19 19l-3-2"/><path d="M5 19l3-2"/><path d="M20 13h-4"/><path d="M4 13h4"/><path d="M10 4l1 2"/><path d="M14 4l-1 2"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9l3 3-3 3"/><path d="M12 15h5"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4"/><path d="M15 1v4"/><path d="M9 19v4"/><path d="M15 19v4"/><path d="M1 9h4"/><path d="M1 15h4"/><path d="M19 9h4"/><path d="M19 15h4"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20z"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+<symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L2 10l8-8z"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4"/><path d="M5 16v-4h14v4"/></symbol>
+<symbol id="i-flow" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 6h9"/><path d="M7 8l4 8"/><path d="M17 8l-4 8"/></symbol>
+<symbol id="i-audio" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-cc" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 10.5a2.5 2.5 0 1 0 0 3"/><path d="M17 10.5a2.5 2.5 0 1 0 0 3"/></symbol>
+<symbol id="i-headset" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-5h3z"/><path d="M3 15a2 2 0 0 0 2 2h1v-5H3z"/><path d="M19 17v1a3 3 0 0 1-3 3h-3"/></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3L8 21"/><path d="M16 3l-2 18"/></symbol>
+<symbol id="i-thumb" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.3a2 2 0 0 0 2-1.7l1.4-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></symbol>
+<symbol id="i-beaker" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3"/><path d="M7 15h10"/></symbol>
+<symbol id="i-quote" viewBox="0 0 24 24"><path d="M3 21c3 0 7-1 7-8V5H3v7h4"/><path d="M14 21c3 0 7-1 7-8V5h-7v7h4"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.6 0-2.5.9-2.5 2s1 1.7 2.5 2 2.5.9 2.5 2-1 2-2.5 2A2.5 2 0 0 1 9.5 15"/><path d="M12 6v1.5"/><path d="M12 16.5V18"/></symbol>
+<symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2l8 4.5v11L12 22l-8-4.5v-11z"/><path d="M12 22V12"/><path d="M4 6.5l8 5.5 8-5.5"/></symbol>
+</defs></svg>
+
+<div class="app">
+  <aside class="side" aria-label="目次">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-logo"/></svg></div>
+      <div><div class="b-t">RIHRP Research Studio</div><div class="b-s">詳細利用手順書 <em>V1.0</em></div></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="章の一覧"></nav>
+    <div class="side-foot"><span class="pulse" aria-hidden="true"></span><span>研究者・レビュアー・管理者向け</span></div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div class="crumb" id="crumb"></div>
+      <span class="pg" id="pgc">1 / 1</span>
+      <div class="prog" aria-hidden="true"><span id="bar"></span></div>
+      <span class="spacer"></span>
+      <span class="kbd-hint">移動 <b>←</b><b>→</b>　解説 <b>D</b></span>
+      <button class="tb" id="prevBtn" type="button" aria-label="前へ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-left"/></svg></button>
+      <button class="tb" id="nextBtn" type="button" aria-label="次へ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-right"/></svg></button>
+      <button class="demo-btn" id="demoBtn" type="button" aria-label="自動解説デモ"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><use href="#i-play"/></svg><span id="demoLbl">自動解説デモ</span></button>
+    </header>
+    <div class="stage-wrap" id="stageWrap">
+      <div class="stage" id="stage">
+<!-- ============ 01 この手順書について ============ -->
+<section class="page" id="p-cover" data-group="はじめに" data-title="この手順書について" data-icon="i-book" data-lead="RIHRP Research Studio の全機能を、画面の順番どおりに詳しく説明します。左メニューで章を選ぶか、右上の「自動解説デモ」を押してください。">
+ <div class="pb" style="grid-template-columns:1.18fr 1fr;grid-template-rows:1fr 1fr">
+  <div class="card accent" data-d="hero" style="grid-row:span 2">
+   <div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-spark"/></svg></div><h3>研究の「問い」と「根拠」をつなぐリサーチスタジオ</h3></div>
+   <p>仮説の登録から、作業計画・討論・根拠と反証の整理・仮説比較・報告書づくりまでを <b>6つのステップ</b> で進めます。さらに、出典と主張を結び付けて検証し、レビューを経て承認する <b>根拠付きレポート</b> の機能があります。</p>
+   <svg class="svgfx grow" viewBox="0 0 560 330" role="img" aria-label="6つのステップが円を描いて循環する図">
+    <circle cx="280" cy="165" r="122" class="s-line" fill="none" stroke-width="2"/>
+    <circle cx="280" cy="165" r="122" class="s-gA dash" fill="none" stroke-width="3"/>
+    <circle cx="280" cy="165" r="62" class="f-gA breath" opacity=".18"/>
+    <circle cx="280" cy="165" r="48" class="f-gA"/>
+    <text x="280" y="160" text-anchor="middle" fill="#fff" font-size="17" font-weight="900">RIHRP</text>
+    <text x="280" y="180" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Research Studio</text>
+    <g font-size="12.5" font-weight="800">
+     <g class="pop" style="--i:0"><circle cx="280" cy="43" r="27" class="f-card s-ac" stroke-width="2.5"/><text x="280" y="40" text-anchor="middle" class="f-ac">01</text><text x="280" y="55" text-anchor="middle" class="f-ink2" font-size="10.5">仮説</text></g>
+     <g class="pop" style="--i:1"><circle cx="386" cy="104" r="27" class="f-card s-ac" stroke-width="2.5"/><text x="386" y="101" text-anchor="middle" class="f-ac">02</text><text x="386" y="116" text-anchor="middle" class="f-ink2" font-size="10.5">タスク</text></g>
+     <g class="pop" style="--i:2"><circle cx="386" cy="226" r="27" class="f-card s-ac" stroke-width="2.5"/><text x="386" y="223" text-anchor="middle" class="f-ac">03</text><text x="386" y="238" text-anchor="middle" class="f-ink2" font-size="10.5">討論</text></g>
+     <g class="pop" style="--i:3"><circle cx="280" cy="287" r="27" class="f-card s-ac" stroke-width="2.5"/><text x="280" y="284" text-anchor="middle" class="f-ac">04</text><text x="280" y="299" text-anchor="middle" class="f-ink2" font-size="10.5">根拠</text></g>
+     <g class="pop" style="--i:4"><circle cx="174" cy="226" r="27" class="f-card s-ac" stroke-width="2.5"/><text x="174" y="223" text-anchor="middle" class="f-ac">05</text><text x="174" y="238" text-anchor="middle" class="f-ink2" font-size="10.5">比較</text></g>
+     <g class="pop" style="--i:5"><circle cx="174" cy="104" r="27" class="f-card s-ac" stroke-width="2.5"/><text x="174" y="101" text-anchor="middle" class="f-ac">06</text><text x="174" y="116" text-anchor="middle" class="f-ink2" font-size="10.5">報告</text></g>
+    </g>
+    <circle r="7" class="f-ac3"><animateMotion dur="9s" repeatCount="indefinite" path="M280,43 A122,122 0 1,1 279.9,43"/></circle>
+    <g font-size="11" class="f-mut"><text x="18" y="30">根拠付きレポート</text><text x="18" y="46" class="f-ink2" font-weight="700">出典 → 主張 → 検証 → 承認</text></g>
+    <g font-size="11" class="f-mut"><text x="542" y="300" text-anchor="end">AI 支援（β）</text><text x="542" y="316" text-anchor="end" class="f-ink2" font-weight="700">討論・批判・候補・下書き</text></g>
+   </svg>
+  </div>
+  <div class="card" data-d="who">
+   <div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-users"/></svg></div><h3>だれが読む手順書？</h3></div>
+   <table class="tbl"><thead><tr><th>読む人</th><th>特に読む章</th></tr></thead><tbody>
+    <tr><td><b>研究者</b>（editor）</td><td>03〜15 研究フロー・AI 支援・レポート作成</td></tr>
+    <tr><td><b>レビュアー</b>（reviewer）</td><td>16〜17 検証の読み方・承認、18 監査ログ</td></tr>
+    <tr><td><b>管理者</b>（admin）</td><td>全章。運用は別冊「詳細運用管理書」</td></tr>
+    <tr><td><b>閲覧者</b>（viewer）</td><td>01〜05、16、19〜20</td></tr>
+   </tbody></table>
+  </div>
+  <div class="card" data-d="howto">
+   <div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-headset"/></svg></div><h3>この手順書の操作</h3></div>
+   <ul>
+    <li>左メニューで章を選ぶ。<span class="kbd">←</span><span class="kbd">→</span> で前後の章へ。</li>
+    <li><b>自動解説デモ</b>：女性ナレーターの音声と日本語字幕で、該当箇所を光らせながら説明します（<span class="kbd">D</span> で開始／停止、<span class="kbd">Space</span> で一時停止）。</li>
+    <li>下部の操作バーで、音声・字幕の ON/OFF、話す速さ、声の種類を選べます。</li>
+    <li>画面は1ページに収まる固定表示です。スクロールは不要です。</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 02 基本の約束と用語 ============ -->
+<section class="page" id="p-rules" data-group="はじめに" data-title="基本の約束と用語" data-icon="i-shield" data-lead="使い始める前に、3つの約束と、画面によく出てくる言葉を確認しましょう。">
+ <div class="pb" style="grid-template-columns:1fr 1.35fr;grid-template-rows:auto minmax(0,1fr)">
+  <div class="gs g3 sp2" data-d="promise">
+   <div class="card accent"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-link"/></svg></div><h3>① 根拠を残す</h3></div><p>主張には必ず出典と引用を結び付けます。「どの資料の、どの記述か」をたどれる状態にします。</p></div>
+   <div class="card accent"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"/></svg></div><h3>② AI の内容は採用前に確認</h3></div><p>AI 支援の結果はまず「プレビュー」です。内容を読んで、納得したものだけを「採用」します。</p></div>
+   <div class="card accent"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-users"/></svg></div><h3>③ 承認は別の人が行う</h3></div><p>提出した本人は承認できません（職務分離）。差し戻しには理由のコメントが必要です。</p></div>
+  </div>
+  <div class="card" data-d="twokinds">
+   <div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cpu"/></svg></div><h3>2種類の「AI」を区別する</h3></div>
+   <div class="tile mute"><div class="tk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-tasks"/></svg> 自動進行の「AIエージェント」</div><p>01〜06 の自動進行や 8体の討論の再生は、<b>あらかじめ決めたルール</b>で動くシミュレーションです。内蔵資料・事例は<b>架空の模擬データ</b>です。</p></div>
+   <div class="tile ok"><div class="tk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-spark"/></svg> AI 支援（β）</div><p>「✦ AI で〜（β）」ボタンは<b>本物の大規模言語モデル</b>が生成します。結果はプレビュー → 採用の順で保存されます。</p></div>
+   <div class="callout warn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-alert"/></svg><div>点数・順位・合意度は<b>例示の指標</b>です。仮説の正しさや新規性を保証しません。</div></div>
+  </div>
+  <div class="card" data-d="terms">
+   <div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-book"/></svg></div><h3>よく出てくる言葉</h3></div>
+   <table class="tbl"><thead><tr><th style="width:96px">言葉</th><th>意味</th><th style="width:180px">例</th></tr></thead><tbody>
+    <tr><td><b>仮説</b></td><td>確かめたい「こうすれば、こうなるはず」という予想</td><td>根固め工の配置で洗掘深が減る</td></tr>
+    <tr><td><b>出典</b></td><td>情報を取り出した元の資料（本文を登録して保存）</td><td>論文、技術報告書、観測記録</td></tr>
+    <tr><td><b>主張</b></td><td>レポートで伝えたい一文</td><td>「条件Aで指標Bが30%低下」</td></tr>
+    <tr><td><b>引用</b></td><td>出典本文から一字一句そのまま抜き出した文章</td><td>結果を述べた一節</td></tr>
+    <tr><td><b>根拠</b></td><td>主張と、出典・引用の結び付け</td><td>主張 ↔ 資料の該当箇所</td></tr>
+    <tr><td><b>反証</b></td><td>仮説が誤りかもしれないことを示す資料・データ</td><td>逆の傾向を示す追跡調査</td></tr>
+    <tr><td><b>検証</b></td><td>引用と数値が出典本文に実在するかを規則で確認すること</td><td>確認済み／未検証／矛盾／不足</td></tr>
+   </tbody></table>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 03 ログイン ============ -->
+<section class="page" id="p-login" data-group="ログインと画面" data-title="ログインする" data-icon="i-login" data-lead="会社のメールで Cloudflare Access を通ると、アプリへ自動でログインします。管理者が発行したアカウントはパスワードでも入れます。">
+ <div class="pb" style="grid-template-columns:1.25fr 1fr;grid-template-rows:minmax(0,1.05fr) minmax(0,1fr)">
+  <div class="card" data-d="seq" style="grid-row:span 2">
+   <div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-route"/></svg></div><h3>自動ログインのしくみ</h3><span class="tag">約10秒</span></div>
+   <svg class="svgfx grow" viewBox="0 0 600 380" role="img" aria-label="ブラウザからCloudflare Access、アプリへ認証が流れる図">
+    <g font-size="12" font-weight="800" text-anchor="middle">
+     <g class="pop" style="--i:0"><rect x="20" y="20" width="140" height="52" rx="12" class="f-soft s-ac" stroke-width="2"/><text x="90" y="43" class="f-ink">ブラウザ</text><text x="90" y="60" class="f-mut" font-size="10.5" font-weight="600">あなた</text></g>
+     <g class="pop" style="--i:1"><rect x="230" y="20" width="140" height="52" rx="12" class="f-soft s-ac2" stroke-width="2"/><text x="300" y="43" class="f-ink">Cloudflare Access</text><text x="300" y="60" class="f-mut" font-size="10.5" font-weight="600">本人確認の門番</text></g>
+     <g class="pop" style="--i:2"><rect x="440" y="20" width="140" height="52" rx="12" class="f-soft s-ac" stroke-width="2"/><text x="510" y="43" class="f-ink">RIHRP アプリ</text><text x="510" y="60" class="f-mut" font-size="10.5" font-weight="600">研究スタジオ</text></g>
+    </g>
+    <g class="s-line" stroke-width="2" stroke-dasharray="4 5"><path d="M90 72V360"/><path d="M300 72V360"/><path d="M510 72V360"/></g>
+    <g font-size="11.5" class="f-ink2">
+     <path d="M92 110H296" class="s-ac draw" stroke-width="2.4" fill="none" style="--i:1"/><text x="194" y="102" text-anchor="middle">① URL を開く</text>
+     <path d="M298 150H94" class="s-ac2 draw" stroke-width="2.4" fill="none" style="--i:2"/><text x="196" y="142" text-anchor="middle">② メール認証（ワンタイムコード等）</text>
+     <path d="M92 190H296" class="s-ac draw" stroke-width="2.4" fill="none" style="--i:3"/><text x="194" y="182" text-anchor="middle">③ コードを入力</text>
+     <path d="M302 232H506" class="s-ac2 draw" stroke-width="2.4" fill="none" style="--i:4"/><text x="404" y="224" text-anchor="middle">④ 署名付きトークン（JWT）</text>
+     <rect x="440" y="250" width="140" height="44" rx="10" class="f-okb s-ok" stroke-width="1.6"/><text x="510" y="269" text-anchor="middle" font-weight="800" class="f-ok">⑤ 署名・期限・</text><text x="510" y="285" text-anchor="middle" font-weight="800" class="f-ok">許可メールを検証</text>
+     <path d="M508 322H94" class="s-ok draw" stroke-width="2.4" fill="none" style="--i:6"/><text x="300" y="314" text-anchor="middle">⑥ セッション発行 → スタジオ（/studio）を表示</text>
+    </g>
+    <circle r="6" class="f-ac3"><animateMotion dur="6s" repeatCount="indefinite" path="M92 110H296 M298 150H94 M92 190H296 M302 232H506 M508 322H94"/></circle>
+   </svg>
+  </div>
+  <div class="card" data-d="steps">
+   <div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-key"/></svg></div><h3>ログインの手順</h3></div>
+   <ol class="steps">
+    <li><span><code>research.mirai-dx-platform.com</code> を Edge / Chrome で開く</span></li>
+    <li><span>許可された会社メールアドレスを入力し、届いたコードで本人確認</span></li>
+    <li><span>自動でスタジオが開く（初回のロールは管理者の設定どおり）</span></li>
+    <li><span>パスワード方式の人は、メールとパスワードを入力。初回のパスワードは変更</span></li>
+   </ol>
+  </div>
+  <div class="card" data-d="trouble">
+   <div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-help"/></svg></div><h3>入れないときは</h3></div>
+   <table class="tbl"><tbody>
+    <tr><td><span class="tag bad">拒否</span></td><td>許可リスト外のメールは利用できません。管理者に許可を依頼。</td></tr>
+    <tr><td><span class="tag warn">429</span></td><td>短時間に失敗が続くと一時的に制限。しばらく待って再試行。</td></tr>
+    <tr><td><span class="tag mute">時間切れ</span></td><td>セッションは最長 <b>8時間</b>。再度ログインしてください。</td></tr>
+    <tr><td><span class="tag">古い画面</span></td><td><span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">R</span> で再読み込み。</td></tr>
+   </tbody></table>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 04 ロールと権限 ============ -->
+<section class="page" id="p-roles" data-group="ログインと画面" data-title="ロールと権限" data-icon="i-users" data-lead="利用者には4つのロール（役割）があり、できる操作が決まっています。ロールの変更は管理者が行います。">
+ <div class="pb" style="grid-template-columns:1.55fr 1fr">
+  <div class="card" data-d="matrix">
+   <div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-lock"/></svg></div><h3>ロール別にできること</h3></div>
+   <table class="tbl"><thead><tr><th>操作</th><th class="c">admin<br><span class="sm mut">管理者</span></th><th class="c">editor<br><span class="sm mut">研究者</span></th><th class="c">reviewer<br><span class="sm mut">レビュアー</span></th><th class="c">viewer<br><span class="sm mut">閲覧者</span></th></tr></thead><tbody>
+    <tr><td>研究・レポートを見る</td><td class="c y">●</td><td class="c y">●</td><td class="c y">●</td><td class="c y">●</td></tr>
+    <tr><td>研究スタジオで作成・編集・保存</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td></tr>
+    <tr><td>AI 支援（討論・批判・候補・下書き）</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td></tr>
+    <tr><td>出典・主張・レポートの作成と提出</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td></tr>
+    <tr><td>レポートの承認・差し戻し</td><td class="c y">●</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td></tr>
+    <tr><td>管理パネル：監査ログの閲覧</td><td class="c y">●</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td></tr>
+    <tr><td>管理パネル：利用者の作成・ロール変更・無効化</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+   </tbody></table>
+   <div class="callout note"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-info"/></svg><div>admin も、<b>自分が提出したレポートは承認できません</b>。承認には提出者以外の reviewer / admin が必要です。</div></div>
+  </div>
+  <div class="col">
+   <div class="card" data-d="persona">
+    <div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-user"/></svg></div><h3>典型的な使い方</h3></div>
+    <ul>
+     <li><b>研究者</b>：仮説を書き、01〜06 を進め、根拠付きレポートを提出。</li>
+     <li><b>レビュアー</b>：検証結果と根拠を確かめ、承認または差し戻し。</li>
+     <li><b>管理者</b>：利用者の追加・権限変更と、監査ログの確認。</li>
+     <li><b>閲覧者</b>：成果を読む。指導・共有のための参照用。</li>
+    </ul>
+   </div>
+   <div class="card" data-d="change">
+    <div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-refresh"/></svg></div><h3>権限を変えてほしいとき</h3></div>
+    <p>管理者へ「氏名・メール・必要なロール・理由」を連絡します。変更は監査ログに記録されます。プロジェクトごとのメンバー権限やリアルタイム共同編集は<b>未実装</b>です。</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 05 スタジオ画面の構成 ============ -->
+<section class="page" id="p-screen" data-group="ログインと画面" data-title="スタジオ画面の構成" data-icon="i-layout" data-lead="ログイン後はスタジオ（/studio）が開きます。上部バー・左ナビ・作業エリアの3つに分かれています。">
+ <div class="pb" style="grid-template-columns:1.5fr 1fr">
+  <div class="mock fx" data-d="mock">
+   <div class="mt"><span class="lg">RI</span><b>RIHRP Research Studio</b><span class="pill">Production</span><span class="spacer"></span><span style="opacity:.8">全体進捗</span><span style="width:70px" class="bar"><i style="--w:62%"></i></span><span style="opacity:.9">▾ 護岸の洗掘抑制</span><span style="padding:1px 6px;border:1px solid rgba(255,255,255,.3);border-radius:5px">＋ 新規研究</span><span style="padding:1px 6px;border:1px solid rgba(255,255,255,.3);border-radius:5px">JSON保存</span><span style="color:#86efac">● 保存済み</span></div>
+   <div style="padding:5px 10px;font-size:10.5px;background:#fff7e6;color:#7c4a03;border-bottom:1px solid var(--line)">本番環境：自動進行はルールベース。03〜05 の AI 支援は外部モデルを使用。採用前に内容を確認してください。</div>
+   <div class="mb">
+    <div class="mn"><i class="on"><u>01</u>研究仮説登録</i><i><u>02</u>AIタスク管理</i><i><u>03</u>複数AI討論</i><i><u>04</u>根拠・反証</i><i><u>05</u>新仮説比較</i><i><u>06</u>研究報告書</i><i style="margin-top:auto"><u>⚙</u>管理</i><i><u>⎋</u>ログアウト</i></div>
+    <div class="mc">
+     <div style="display:flex;gap:8px;align-items:center"><b style="font-size:13px">01 研究仮説登録</b><span class="spacer"></span><span class="tag">改訂として記録</span><span class="tag">研究フローを開始 →</span><span class="tag ok">▶ ワンクリックで 01〜06</span></div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1">
+      <div class="col" style="gap:6px"><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk" style="width:30%"></div><div class="sk" style="height:46px"></div><div class="sk" style="width:35%"></div><div class="sk" style="height:30px"></div></div>
+      <div class="col" style="gap:6px"><b style="font-size:11px">仮説構造チェック <span class="tag ok">ライブ</span></b><div class="bar"><i style="--w:80%"></i></div><div class="bar" style="--i:1"><i style="--w:55%"></i></div><div class="bar" style="--i:2"><i style="--w:70%"></i></div><div class="sk" style="height:40px"></div></div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="col">
+   <div class="card" data-d="topbar"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-layout"/></svg></div><h3>① 上部バー</h3></div>
+    <ul><li><b>Production</b> 表示：本番環境で操作中の目印</li><li><b>全体進捗</b>：研究フローの進み具合</li><li>研究の切替・<b>＋ 新規研究</b>・<b>JSON保存／読込</b></li><li><b>保存状態</b>：自動保存の結果（次章）</li></ul></div>
+   <div class="card" data-d="leftnav"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-list"/></svg></div><h3>② 左ナビ</h3></div>
+    <p>01〜06 のステップと、各ステップの状況（例：「候補 9件」「未生成」）。下部に <b>管理</b>（reviewer / admin）と <b>ログアウト</b>。</p></div>
+   <div class="card" data-d="work"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"/></svg></div><h3>③ 作業エリア</h3></div>
+    <p>選んだステップの内容が表示されます。見出し右側に、そのステップで使う主なボタンが並びます。</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 06 研究データの保存 ============ -->
+<section class="page" id="p-save" data-group="ログインと画面" data-title="研究データの作成と保存" data-icon="i-save" data-lead="研究データはサーバーに自動保存されます。新規作成・サンプル追加・削除と、JSON による控えの取り方を覚えましょう。">
+ <div class="pb g3" style="grid-template-rows:minmax(0,1fr) auto">
+  <div class="card" data-d="create"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-folder"/></svg></div><h3>研究をつくる・切り替える</h3></div>
+   <ol class="steps"><li><span>上部の <b>＋ 新規研究</b> で空の研究を作成</span></li><li><span>01 の「架空の研究事例を追加」でサンプルを複製（河川・地盤・コンクリート・施工など）</span></li><li><span>上部のプルダウンで研究を切替</span></li><li><span>不要な研究は 01 の <b>この研究を削除</b>（確認あり・元に戻せません）</span></li></ol></div>
+  <div class="card" data-d="autosave"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cloud"/></svg></div><h3>自動保存と表示</h3></div>
+   <table class="tbl"><tbody>
+    <tr><td><span class="dot ok"></span></td><td><b>保存済み</b>：サーバーへの保存が完了</td></tr>
+    <tr><td><span class="dot warn"></span></td><td><b>保存中</b>：送信中。画面を閉じずに待つ</td></tr>
+    <tr><td><span class="dot bad"></span></td><td><b>保存に失敗</b>：接続を確認。復帰すると再送</td></tr>
+   </tbody></table>
+   <p class="sm">同じ研究を別のタブ・別の人が先に保存していると<b>競合</b>となり、最新の内容を読み込み直します（上書き事故の防止）。</p></div>
+  <div class="card" data-d="json"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg></div><h3>JSON で控えをとる</h3></div>
+   <ul><li><b>JSON保存</b>（上部）：全研究をファイルに保存</li><li><b>この研究をJSON保存</b>（01）：表示中の研究だけ</li><li><b>JSON読込</b>：保存したファイルから復元</li></ul>
+   <div class="callout note"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-info"/></svg><div>重要な節目（ゼミ前・提出前）に JSON を保存しておくと安心です。</div></div></div>
+  <div class="callout warn sp3" data-d="caution"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-alert"/></svg><div><b>機密情報の扱い：</b>社外秘・個人情報は、会社の生成AI利用ガイドラインで許された範囲だけを入力してください。AI 支援（β）を使うと、入力内容の一部が外部の AI サービスへ送られます。</div></div>
+ </div>
+</section>
+
+<!-- ============ 07 01 研究仮説登録 ============ -->
+<section class="page" id="p-s01" data-group="研究フロー 01〜06" data-title="01 研究仮説登録" data-icon="i-edit" data-lead="研究テーマと仮説を書きます。右側の「仮説構造チェック」が入力に合わせてリアルタイムに評価します。">
+ <div class="pb" style="grid-template-columns:1.1fr 1fr 0.95fr">
+  <div class="card" data-d="fields"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"/></svg></div><h3>入力する項目</h3></div>
+   <table class="tbl"><tbody>
+    <tr><td><b>研究テーマ名</b></td><td>80文字以内</td></tr>
+    <tr><td><b>研究分野</b></td><td>自動判定／河川・水工／地盤・土質／コンクリート・材料／施工・生産性／その他</td></tr>
+    <tr><td><b>研究仮説</b></td><td>独立変数・従属変数・数値基準・メカニズム</td></tr>
+    <tr><td><b>背景・目的</b></td><td>なぜ確かめたいか</td></tr>
+    <tr><td><b>前提条件・適用範囲</b></td><td>どの条件で成り立つか</td></tr>
+    <tr><td><b>研究条件・制約</b></td><td>予算（潤沢／標準／厳しい）、期間（余裕あり／標準／短期）、安全・倫理を重視</td></tr>
+   </tbody></table></div>
+  <div class="card accent" data-d="example"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-target"/></svg></div><h3>よい仮説の書き方</h3></div>
+   <p><b>何を</b>・<b>どの条件で</b>・<b>何と比べ</b>・<b>どの指標がどれだけ</b>変わるか、と<b>なぜそうなるか</b>を一文に入れます。</p>
+   <pre class="code" style="white-space:pre-wrap"><span class="cm">// 入力例（架空）</span>
+<span data-type>湾曲部外岸の護岸で、根固めブロックを2列配置にすると、従来の1列配置と比べて最大洗掘深が30%以上小さくなる。流速の集中が分散されるためである。</span></pre>
+   <div class="gs g2" style="gap:6px"><span class="tag ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg> 数値基準あり</span><span class="tag ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg> 比較対象あり</span><span class="tag ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg> メカニズムあり</span><span class="tag ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg> 適用条件あり</span></div></div>
+  <div class="col">
+   <div class="card" data-d="buttons"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-play"/></svg></div><h3>3つのボタン</h3></div>
+    <ul><li><b>改訂として記録</b>：今の仮説を版として残す（履歴から <b>復元</b> 可）</li><li><b>研究フローを開始 →</b>：02 へ進み、手動で進める</li><li><b>▶ ワンクリックで 01〜06 を実行</b>：最後まで自動で進める（承認待ちで停止）</li></ul></div>
+   <div class="card" data-d="live"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gauge"/></svg></div><h3>仮説構造チェック</h3></div>
+    <div class="col" style="gap:6px"><span class="sm mut">変数の明確さ</span><div class="bar"><i style="--w:85%"></i></div><span class="sm mut">測定可能性（数値・単位）</span><div class="bar" style="--i:1"><i style="--w:70%"></i></div><span class="sm mut">因果メカニズム・適用範囲</span><div class="bar" style="--i:2"><i style="--w:60%"></i></div></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 08 02 AIタスク管理 ============ -->
+<section class="page" id="p-s02" data-group="研究フロー 01〜06" data-title="02 AIタスク管理" data-icon="i-tasks" data-lead="仮説から分解された10件の模擬タスクを、依存関係に従って最大3件ずつ並行して実行します。◆印は研究者の承認が必要です。">
+ <div class="pb" style="grid-template-columns:1.6fr 1fr;grid-template-rows:minmax(0,1fr) auto">
+  <div class="card" data-d="dag"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-flow"/></svg></div><h3>タスクのつながり（依存関係）</h3><span class="tag">10件</span></div>
+   <svg class="svgfx grow" viewBox="0 0 720 300" role="img" aria-label="10件のタスクの依存関係図">
+    <g class="s-line" stroke-width="2" fill="none">
+     <path d="M108 150C130 150 130 80 152 80"/><path d="M108 150C130 150 130 220 152 220"/>
+     <path d="M248 80H292"/><path d="M248 220H292"/><path d="M248 220C270 220 270 110 292 100"/>
+     <path d="M388 80C410 80 410 150 432 150"/><path d="M388 220C410 220 410 160 432 158"/>
+     <path d="M528 150H548"/><path d="M596 150H604"/>
+    </g>
+    <g class="s-ac dash" stroke-width="2.4" fill="none"><path d="M108 150C130 150 130 80 152 80"/><path d="M248 80H292"/><path d="M388 80C410 80 410 150 432 150"/></g>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+     <g class="pop" style="--i:0"><rect x="12" y="128" width="96" height="44" rx="10" class="f-okb s-ok" stroke-width="1.6"/><text x="60" y="148" class="f-ink">仮説の構造化</text><text x="60" y="163" class="f-ok" font-size="9.5">完了</text></g>
+     <g class="pop" style="--i:1"><rect x="152" y="58" width="96" height="44" rx="10" class="f-okb s-ok" stroke-width="1.6"/><text x="200" y="78" class="f-ink">文献・資料調査</text><text x="200" y="93" class="f-ok" font-size="9.5">完了</text></g>
+     <g class="pop" style="--i:2"><rect x="152" y="198" width="96" height="44" rx="10" class="f-okb s-ok" stroke-width="1.6"/><text x="200" y="218" class="f-ink">変数・測定計画</text><text x="200" y="233" class="f-ok" font-size="9.5">完了</text></g>
+     <g class="pop" style="--i:3"><rect x="292" y="58" width="96" height="44" rx="10" class="f-warnb s-warn" stroke-width="2"/><text x="340" y="78" class="f-ink">◆ 根拠の信頼性</text><text x="340" y="93" class="f-warn" font-size="9.5">承認待ち</text></g>
+     <g class="pop" style="--i:4"><rect x="292" y="198" width="96" height="44" rx="10" class="f-soft s-ac" stroke-width="2"/><text x="340" y="214" class="f-ink">倫理・安全確認</text><text x="340" y="228" class="f-ac" font-size="9.5">実行中…</text></g>
+     <g class="pop" style="--i:5"><rect x="432" y="128" width="96" height="44" rx="10" class="f-card s-line" stroke-width="1.6"/><text x="480" y="148" class="f-ink">批判・反証</text><text x="480" y="163" class="f-mut" font-size="9.5">待機</text></g>
+     <g class="pop" style="--i:6"><rect x="548" y="128" width="48" height="44" rx="10" class="f-card s-line" stroke-width="1.6"/><text x="572" y="155" class="f-mut">討論</text></g>
+     <g class="pop" style="--i:7"><rect x="604" y="20" width="104" height="260" rx="12" class="f-bg s-line" stroke-width="1.6" stroke-dasharray="5 4"/><text x="656" y="44" class="f-mut" font-size="10">この後に続く</text><text x="656" y="84" class="f-ink">新仮説の創出</text><text x="656" y="124" class="f-ink">◆ 統合評価・比較</text><text x="656" y="164" class="f-ink">報告書ドラフト</text><path d="M656 92v18M656 132v18" class="s-mut" stroke-width="1.5"/></g>
+    </g>
+    <rect x="306" y="233" width="68" height="4" rx="2" class="f-line"/><rect x="306" y="233" width="20" height="4" rx="2" class="f-ac"><animate attributeName="width" values="4;68;4" dur="3s" repeatCount="indefinite"/></rect>
+   </svg>
+  </div>
+  <div class="col">
+   <div class="card" data-d="ctrl"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sliders"/></svg></div><h3>操作ボタン</h3></div>
+    <table class="tbl"><tbody>
+     <tr><td><b>▶ 実行開始</b>／<b>⏸ 一時停止</b></td><td>実行可能なタスクを進める／止める</td></tr>
+     <tr><td><b>⏭ ステップ実行</b></td><td>1段階だけ進めて様子を見る</td></tr>
+     <tr><td><b>↻ 全体を再実行</b></td><td>仮説を変えた後に最初から</td></tr>
+     <tr><td><b>速度</b></td><td>×0.5／×1／×2／×4</td></tr>
+     <tr><td><b>再実行</b></td><td>完了したタスクを個別にやり直す</td></tr>
+    </tbody></table></div>
+   <div class="card accent" data-d="approve"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-thumb"/></svg></div><h3>◆ 承認待ちになったら</h3></div>
+    <p>「根拠の信頼性検証」と「統合評価・仮説比較」は完了後に止まります。<b>内容を確認</b>して <b>承認する</b> か、<b>差し戻して再実行</b> を選びます。</p></div>
+  </div>
+  <div class="callout note sp2" data-d="status"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-info"/></svg><div>タスクの状態は <span class="tag mute">待機</span> → <span class="tag">実行可能</span> → <span class="tag">実行中</span> → <span class="tag warn">承認待ち</span> → <span class="tag ok">完了</span> の順に変わります。この「承認」は画面の内容を確かめて先へ進める操作で、科学的な正しさの証明ではありません。</div></div>
+ </div>
+</section>
+
+<!-- ============ 09 ワンクリック実行 ============ -->
+<section class="page" id="p-tour" data-group="研究フロー 01〜06" data-title="ワンクリックで 01〜06 を実行" data-icon="i-zap" data-lead="「▶ ワンクリックで 01〜06 を実行」を押すと、02〜06 を自動で順番に表示しながら進めます。承認待ちでは勝手に承認せず、止まって待ちます。">
+ <div class="pb" style="grid-template-rows:auto minmax(0,1fr)">
+  <div class="card" data-d="chain">
+   <div class="chain">
+    <div class="st" style="--i:0"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"/></svg></div><b>01 仮説</b><span>ボタンを押す</span></div><div class="ar"></div>
+    <div class="st" style="--i:1"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-tasks"/></svg></div><b>02 タスク</b><span>自動で実行</span></div><div class="ar"></div>
+    <div class="st" style="--i:2"><div class="bub" style="background:linear-gradient(140deg,#f59e0b,#f97316)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-pause"/></svg></div><b>◆ 承認待ち</b><span>停止して待つ</span></div><div class="ar"></div>
+    <div class="st" style="--i:3"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-thumb"/></svg></div><b>あなたが承認</b><span>自動で再開</span></div><div class="ar"></div>
+    <div class="st" style="--i:4"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chat"/></svg></div><b>03〜05</b><span>順に表示</span></div><div class="ar"></div>
+    <div class="st" style="--i:5"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-file"/></svg></div><b>06 報告書</b><span>完成</span></div>
+   </div>
+  </div>
+  <div class="gs g3">
+   <div class="card" data-d="where"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-play"/></svg></div><h3>開始できる場所</h3></div><ul><li>01 の <b>▶ ワンクリックで 01〜06 を実行</b></li><li>02 の <b>▶ 01〜06 を自動実行</b></li></ul><p>開始すると「01〜06 を自動で進めます（承認待ちの間は停止します）」と表示されます。</p></div>
+   <div class="card" data-d="stop"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-stop"/></svg></div><h3>止めたいとき</h3></div><p>画面上の <b>停止</b> ボタンで自動進行をやめます。途中までの結果は残り、続きは手動で進められます。</p><p>別のステップをクリックしても、表示は切り替わります。</p></div>
+   <div class="card accent" data-d="tip"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-spark"/></svg></div><h3>上手な使い方</h3></div><ul><li>まず全体像をつかむために1回通す</li><li>気になったステップに戻り、条件や資料を足して再実行</li><li>ワンクリック実行では AI 支援（β）は動きません。必要なら各ステップで押します</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 10 03 複数AI討論 ============ -->
+<section class="page" id="p-s03" data-group="研究フロー 01〜06" data-title="03 複数AI討論" data-icon="i-chat" data-lead="8体の専門エージェントが、根拠・批判・検証方法・代替仮説を時系列で議論します。あなたの発言にも応答します。">
+ <div class="pb" style="grid-template-columns:1fr 1.15fr">
+  <div class="card" data-d="ring"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-users"/></svg></div><h3>8体のエージェント（模擬）</h3></div>
+   <svg class="svgfx grow" viewBox="0 0 440 400" role="img" aria-label="8体のエージェントが円卓を囲む図">
+    <circle cx="220" cy="200" r="138" fill="none" class="s-line" stroke-width="2"/>
+    <circle cx="220" cy="200" r="138" fill="none" class="s-ac dash" stroke-width="2"/>
+    <circle cx="220" cy="200" r="54" class="f-gA breath" opacity=".16"/>
+    <text x="220" y="196" text-anchor="middle" class="f-ink" font-size="13" font-weight="900">研究討論</text>
+    <text x="220" y="214" text-anchor="middle" class="f-mut" font-size="10.5">合意度は例示</text>
+    <g font-size="10.5" font-weight="800" text-anchor="middle">
+     <g class="pop" style="--i:0"><circle cx="220" cy="62" r="25" fill="#475569"/><text x="220" y="67" fill="#fff" font-size="14">司</text><text x="220" y="100" class="f-ink2">ファシリテーター</text></g>
+     <g class="pop" style="--i:1"><circle cx="318" cy="102" r="25" fill="#2563eb"/><text x="318" y="107" fill="#fff" font-size="14">文</text><text x="318" y="140" class="f-ink2">文献調査</text></g>
+     <g class="pop" style="--i:2"><circle cx="358" cy="200" r="25" fill="#0891b2"/><text x="358" y="205" fill="#fff" font-size="14">検</text><text x="358" y="238" class="f-ink2">根拠検証</text></g>
+     <g class="pop" style="--i:3"><circle cx="318" cy="298" r="25" fill="#7c3aed"/><text x="318" y="303" fill="#fff" font-size="14">方</text><text x="318" y="336" class="f-ink2">方法論</text></g>
+     <g class="pop" style="--i:4"><circle cx="220" cy="338" r="25" fill="#dc2626"/><text x="220" y="343" fill="#fff" font-size="14">批</text><text x="220" y="376" class="f-ink2">批判</text></g>
+     <g class="pop" style="--i:5"><circle cx="122" cy="298" r="25" fill="#d97706"/><text x="122" y="303" fill="#fff" font-size="14">創</text><text x="122" y="336" class="f-ink2">仮説創出</text></g>
+     <g class="pop" style="--i:6"><circle cx="82" cy="200" r="25" fill="#059669"/><text x="82" y="205" fill="#fff" font-size="14">倫</text><text x="82" y="238" class="f-ink2">倫理・安全</text></g>
+     <g class="pop" style="--i:7"><circle cx="122" cy="102" r="25" fill="#0f766e"/><text x="122" y="107" fill="#fff" font-size="14">統</text><text x="122" y="140" class="f-ink2">統合評価</text></g>
+    </g>
+    <circle r="31" fill="none" class="s-ac3" stroke-width="3"><animateMotion dur="8s" repeatCount="indefinite" path="M220,62 A138,138 0 1,1 219.9,62"/></circle>
+   </svg>
+  </div>
+  <div class="col">
+   <div class="card" data-d="play"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-play"/></svg></div><h3>討論を読む</h3></div>
+    <ul><li><b>▶ 討論を再生</b>：発言を順番に表示（残り件数つき）。<b>⏸ 再生を停止</b>、<b>⏭ すべて表示</b></li><li><b>↻ 討論を再生成</b>：現在の仮説・資料で作り直す</li><li>右上の <b>合意度</b> は、根拠・未対応の批判・採択状況から計算する例示の指標</li></ul></div>
+   <div class="card" data-d="speak"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-mic"/></svg></div><h3>研究者として発言する</h3></div>
+    <p>入力欄に反論・条件変更・質問を書き、<b>発言する</b>（<span class="kbd">Ctrl</span>+<span class="kbd">Enter</span>）。「予算」「期間」「安全」「反論」「データ」などの言葉に、該当するエージェントが応答し、計画や評価が更新されます。クイック発言ボタンも使えます。</p></div>
+   <div class="card accent" data-d="aideb"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-spark"/></svg></div><h3>✦ AI で討論を生成（β）</h3><span class="tag">約20〜30秒</span></div>
+    <p>本物の AI が討論を作ります。結果は<b>プレビュー</b>で表示され、<b>この討論を採用</b> で保存、<b>破棄</b> で取り消し。引用できるのは、04 に登録済みの資料だけです。</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 11 04 根拠・反証 ============ -->
+<section class="page" id="p-s04" data-group="研究フロー 01〜06" data-title="04 根拠・反証" data-icon="i-search" data-lead="資料を集めて「支持・反証・中立」に整理し、批判レビュー・棄却条件・検証計画・倫理と安全の確認を行います。">
+ <div class="pb g3" style="grid-template-rows:minmax(0,1fr) minmax(0,.9fr)">
+  <div class="card" data-d="evid"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-upload"/></svg></div><h3>資料を入れる</h3></div>
+   <ul><li><b>資料を取込</b>：<code>.txt</code> <code>.md</code> <code>.csv</code> <code>.json</code>（複数可）</li><li><b>＋ 手動で追加</b>：タイトル・種別・発表年・標本数・立場（支持／反証／中立）・概要</li><li>内蔵資料は<b>架空の模擬データ</b>と表示されます</li></ul></div>
+  <div class="card" data-d="rate"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gauge"/></svg></div><h3>資料の評価</h3></div>
+   <div class="col" style="gap:5px"><span class="sm mut">信頼性（種別・年次・標本数から例示）</span><div class="bar"><i style="--w:78%"></i></div><span class="sm mut">関連度</span><div class="bar" style="--i:1"><i style="--w:64%"></i></div></div>
+   <p>各資料は <b>根拠から除外</b>／<b>根拠に含める</b> を切り替えられ、<b>削除</b> もできます。</p></div>
+  <div class="card" data-d="crit"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-alert"/></svg></div><h3>批判レビュー</h3></div>
+   <p>批判AI の指摘には重要度（<span class="tag bad">高</span> <span class="tag warn">中</span> <span class="tag mute">低</span>）があります。対応したら <b>対応済にする</b>、的外れなら <b>指摘を却下</b>、戻すときは <b>未対応に戻す</b>。</p></div>
+  <div class="card" data-d="falsify"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></div><h3>棄却条件・検証計画</h3></div>
+   <p>どんな結果が出たら仮説を捨てるか（棄却条件）と、変数・測定方法・統制変数・比較設計を確認します。</p></div>
+  <div class="card" data-d="ethics"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-shield"/></svg></div><h3>研究倫理・安全</h3></div>
+   <p>作業安全、個人に紐づくデータ（同意・匿名化）、周辺住民への影響、発注者・協力会社データの利用許諾を <span class="tag warn">要確認</span> <span class="tag ok">確認済</span> で示します。</p></div>
+  <div class="card accent" data-d="aicrit"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-spark"/></svg></div><h3>✦ AI で批判を提案（β）</h3></div>
+   <p>AI が弱点を指摘します。<b>この批判を採用</b> すると、重要度「低」・状態「未対応」で一覧に追加されます。重要度は内容を読んで見直してください。</p></div>
+ </div>
+</section>
+
+<!-- ============ 12 05 新仮説比較 ============ -->
+<section class="page" id="p-s05" data-group="研究フロー 01〜06" data-title="05 新仮説比較" data-icon="i-radar" data-lead="主仮説と、組合せルールで作られた新しい研究方向を、5つの例示指標で比べます。採択した仮説を主仮説にして再実行できます。">
+ <div class="pb" style="grid-template-columns:1fr 1.2fr">
+  <div class="card" data-d="radar"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-radar"/></svg></div><h3>5つの指標と既定の重み</h3></div>
+   <svg class="svgfx grow" viewBox="0 0 420 330" role="img" aria-label="5つの指標を比べるレーダーチャート">
+    <g class="s-line" fill="none" stroke-width="1.4">
+     <polygon points="210,40 343,137 292,293 128,293 77,137"/><polygon points="210,90 296,152 263,250 157,250 124,152"/><polygon points="210,140 249,168 234,207 186,207 171,168"/>
+     <path d="M210 175L210 40M210 175L343 137M210 175L292 293M210 175L128 293M210 175L77 137"/>
+    </g>
+    <polygon points="210,62 316,145 262,258 150,265 112,147" class="f-ac s-ac draw" fill-opacity=".18" stroke-width="2.5" style="--i:1"/>
+    <polygon points="210,98 330,141 240,220 140,280 90,145" class="f-ac3 s-ac3 draw" fill-opacity=".14" stroke-width="2.5" stroke-dasharray="1000" style="--i:3"/>
+    <g font-size="12" font-weight="800" class="f-ink2" text-anchor="middle">
+     <text x="210" y="28">根拠 25</text><text x="372" y="134">検証可能性 25</text><text x="305" y="315">実験負担の低さ 15</text><text x="118" y="315">重要性 25</text><text x="48" y="134">新規性 10</text>
+    </g>
+    <g font-size="11" font-weight="700"><rect x="14" y="300" width="10" height="10" class="f-ac"/><text x="28" y="309" class="f-mut">主仮説</text><rect x="14" y="282" width="10" height="10" class="f-ac3"/><text x="28" y="291" class="f-mut">候補</text></g>
+   </svg>
+  </div>
+  <div class="col">
+   <div class="card" data-d="judge"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-flag"/></svg></div><h3>候補ごとの判断</h3></div>
+    <table class="tbl"><tbody>
+     <tr><td><span class="tag ok">採択</span></td><td>次の研究に進める候補</td></tr>
+     <tr><td><span class="tag warn">保留</span></td><td>追加の情報が必要</td></tr>
+     <tr><td><span class="tag bad">却下</span></td><td>今回は採らない</td></tr>
+     <tr><td><span class="tag">修正</span></td><td>文章を直して <b>保存して再評価</b>（<b>取消</b> も可）</td></tr>
+     <tr><td><span class="tag">主仮説にして再実行</span></td><td>この候補を新しい主仮説にして 02 から進め直す</td></tr>
+    </tbody></table></div>
+   <div class="card" data-d="weight"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sliders"/></svg></div><h3>重みを変えて考える</h3></div>
+    <p>重みを変えると順位が入れ替わることがあります。<b>順位より「なぜ選ぶか」</b>を説明できるかを重視してください。<b>↻ 新しい仮説を再生成</b> で候補を作り直せます。</p></div>
+   <div class="card accent" data-d="aicand"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-spark"/></svg></div><h3>✦ AI で候補を提案（β）</h3></div>
+    <p>AI は候補の文章を提案するだけで、<b>採点はしません</b>。<b>この候補を採用</b> すると「AI提案」の印つきで追加され、既存のルールで採点されます。</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 13 06 研究報告書 ============ -->
+<section class="page" id="p-s06" data-group="研究フロー 01〜06" data-title="06 研究報告書" data-icon="i-file" data-lead="仮説・根拠・批判・討論・比較・研究者の判断をまとめた報告書の草案を確認し、ファイルとして持ち帰ります。">
+ <div class="pb" style="grid-template-columns:1.05fr 1fr">
+  <div class="mock fx" data-d="report">
+   <div class="mt"><span class="lg">06</span><b>研究報告書（草案）</b><span class="spacer"></span><span style="opacity:.85">HTML ・ テキスト ・ JSON ・ 印刷</span></div>
+   <div class="mc" style="gap:8px;padding:14px 16px">
+    <b style="font-size:15px">護岸の洗掘抑制に関する研究計画（草案）</b>
+    <span class="sm mut">1. 研究仮説と改訂履歴</span><div class="sk"></div><div class="sk" style="width:80%"></div>
+    <span class="sm mut">2. 根拠・反証と信頼性評価</span><div class="sk"></div><div class="sk" style="width:65%"></div>
+    <span class="sm mut">3. 批判レビューと棄却条件</span><div class="sk" style="width:90%"></div>
+    <span class="sm mut">4. 討論の要点・仮説比較</span><div class="sk" style="width:75%"></div>
+    <span class="sm mut">5. 研究者の判断記録と所見</span><div class="sk" style="width:55%"></div>
+    <span class="tag warn" style="align-self:flex-start">模擬データを含む草案です</span>
+   </div>
+  </div>
+  <div class="col">
+   <div class="card" data-d="dl"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg></div><h3>保存のしかた</h3></div>
+    <div class="gs g2" style="gap:8px">
+     <div class="tile"><div class="tk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-globe"/></svg> HTMLで保存</div><p>体裁を保ったまま共有</p></div>
+     <div class="tile"><div class="tk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-file"/></svg> テキストで保存</div><p>メモや他文書へ貼り付け</p></div>
+     <div class="tile"><div class="tk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-hash"/></svg> JSONで保存</div><p>研究データの控え</p></div>
+     <div class="tile"><div class="tk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-print"/></svg> 印刷 / PDF</div><p>ブラウザの印刷で PDF 化</p></div>
+    </div></div>
+   <div class="card" data-d="quick"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg></div><h3>すぐに完成させたいとき</h3></div><p><b>全工程を即時実行して完成させる</b> で、待ち時間なしに草案を作れます（承認が必要なタスクを除く）。</p></div>
+   <div class="callout warn" data-d="notdb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-alert"/></svg><div>06 の「保存」は<b>ダウンロード</b>です。データベースに残る正式なレポートは、次章からの <b>根拠付きレポート</b>（プロジェクト → レポート）で作ります。</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 14 AI 支援（β） ============ -->
+<section class="page" id="p-ai" data-group="AI 支援" data-title="AI 支援（β）の使い方" data-icon="i-spark" data-lead="4つの場面で本物の AI が下書きを作ります。必ず「プレビュー → 確認 → 採用」の順で使い、採用した分だけが保存されます。">
+ <div class="pb" style="grid-template-rows:auto minmax(0,1fr)">
+  <div class="gs g4" data-d="four">
+   <div class="card"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chat"/></svg></div><h3>03 討論</h3></div><p>8体の役割で議論を生成。引用は登録済み資料のみ。</p></div>
+   <div class="card"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-alert"/></svg></div><h3>04 批判</h3></div><p>弱点の指摘を生成。採用時は重要度「低」・未対応。</p></div>
+   <div class="card"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-radar"/></svg></div><h3>05 候補</h3></div><p>新しい仮説を生成。採点は既存ルールが行う。</p></div>
+   <div class="card"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-quote"/></svg></div><h3>主張の下書き</h3></div><p>出典本文から主張と<b>逐語引用</b>の候補を生成。</p></div>
+  </div>
+  <div class="gs" style="grid-template-columns:1.25fr 1fr">
+   <div class="card" data-d="flow"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-route"/></svg></div><h3>使い方の流れ</h3></div>
+    <div class="chain">
+     <div class="st" style="--i:0"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-spark"/></svg></div><b>1回押す</b><span>連打しない</span></div><div class="ar"></div>
+     <div class="st" style="--i:1"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-clock"/></svg></div><b>20〜30秒待つ</b><span>生成中の表示</span></div><div class="ar"></div>
+     <div class="st" style="--i:2"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"/></svg></div><b>プレビュー</b><span>まだ保存されない</span></div><div class="ar"></div>
+     <div class="st" style="--i:3"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg></div><b>採用／破棄</b><span>採用分だけ保存</span></div>
+    </div>
+    <div class="callout note"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-shield"/></svg><div>AI 候補の引用は、<b>出典本文に一字一句存在するもの</b>だけが登録されます。作り話の引用は保存時にはじかれます。</div></div>
+    <div class="gs g2" style="gap:10px">
+     <div class="tile"><div class="tk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"/></svg> 利用の記録</div><p>監査ログにモデル名・件数・応答時間・トークン数が残ります。入力本文や鍵は残りません。</p></div>
+     <div class="tile"><div class="tk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-flag"/></svg> 限定運用中</div><p>03〜05 の AI 支援は、管理者が許可した研究だけで使えます。ボタンは常に表示されます。</p></div>
+    </div>
+   </div>
+   <div class="card" data-d="errors"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-help"/></svg></div><h3>うまくいかないとき</h3></div>
+    <table class="tbl"><tbody>
+     <tr><td><span class="tag warn">429</span></td><td>1人あたり<b>1分間に5回</b>まで。少し待って再実行</td></tr>
+     <tr><td><span class="tag warn">504</span></td><td>AI の応答が時間内に返らなかった。再実行</td></tr>
+     <tr><td><span class="tag bad">403</span></td><td>この研究では AI 支援が許可されていない（限定運用中）</td></tr>
+     <tr><td><span class="tag mute">503</span></td><td>AI が未設定・停止中。管理者へ連絡</td></tr>
+     <tr><td><span class="tag mute">上限</span></td><td>下書きに使う出典本文は 12,000 文字まで</td></tr>
+    </tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 15 出典と主張 ============ -->
+<section class="page" id="p-src" data-group="根拠付きレポート" data-title="出典と主張を登録する" data-icon="i-quote" data-lead="正式なレポートは「出典 → 主張 → 根拠の結び付け」から作ります。出典の本文は登録時点の内容で固定され、改ざんを検知できます。">
+ <div class="pb" style="grid-template-rows:auto minmax(0,1fr)">
+  <div class="card" data-d="pipeline">
+   <div class="chain">
+    <div class="st" style="--i:0"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-book"/></svg></div><b>① 出典を登録</b><span>本文をテキストで貼付</span></div><div class="ar"></div>
+    <div class="st" style="--i:1"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-hash"/></svg></div><b>② 指紋を保存</b><span>SHA-256 で固定</span></div><div class="ar"></div>
+    <div class="st" style="--i:2"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"/></svg></div><b>③ 主張を書く</b><span>手入力 or AI 下書き</span></div><div class="ar"></div>
+    <div class="st" style="--i:3"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-quote"/></svg></div><b>④ 引用で結ぶ</b><span>本文の一節をそのまま</span></div><div class="ar"></div>
+    <div class="st" style="--i:4"><div class="bub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-doccheck"/></svg></div><b>⑤ レポートへ</b><span>章に主張を配置</span></div>
+   </div>
+  </div>
+  <div class="gs g3">
+   <div class="card" data-d="source"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-book"/></svg></div><h3>出典の登録</h3></div>
+    <ul><li>プロジェクト画面の <b>出典</b> で、タイトル・種別・識別子（URL・DOI など）・本文を入力</li><li>PDF・Office の本文抽出、URL からの自動取得は<b>未対応</b>。本文はテキストで貼り付け</li><li>登録後の本文は上書きできません。誤りは<b>正しい本文で再登録</b></li></ul></div>
+   <div class="card" data-d="claim"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"/></svg></div><h3>主張と根拠</h3></div>
+    <ul><li>主張は「何が・何と比べて・どの条件で・どれだけ」を1文で</li><li>根拠には出典と、本文から<b>そのまま</b>抜き出した引用を付ける</li><li>数値（30%、1.5倍など）は引用の中に同じ表記で含める</li><li>重複した主張は画面から削除できます</li></ul></div>
+   <div class="card accent" data-d="draft"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-spark"/></svg></div><h3>AI 下書きを使う</h3></div>
+    <p>出典を選んで <b>AI で下書き</b>。主張と逐語引用の候補が最大8件出ます。良いものだけ採用し、言い回しや条件を自分で直してから使います。</p>
+    <div class="callout warn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-alert"/></svg><div>架空のサンプル出典を、実在の文献として引用しないでください。</div></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 16 検証の読み方 ============ -->
+<section class="page" id="p-verify" data-group="根拠付きレポート" data-title="検証結果の読み方" data-icon="i-doccheck" data-lead="検証は AI を使わず、決まった規則で毎回判定します。出典本文の指紋を再計算し、引用と数値が本当に存在するかを確かめます。">
+ <div class="pb" style="grid-template-rows:auto minmax(0,1fr)">
+  <div class="gs g4" data-d="tiles">
+   <div class="tile ok fx"><div class="tk"><span class="dot ok"></span>確認済み（verified）</div><p>引用が本文に実在し、主張の数値もすべて本文にある。</p></div>
+   <div class="tile warn fx"><div class="tk"><span class="dot warn"></span>未検証（unverified）</div><p>主張の数値が根拠本文に見つからない。数値・単位・引用箇所を見直す。</p></div>
+   <div class="tile bad fx"><div class="tk"><span class="dot bad"></span>矛盾あり（contradicted）</div><p>引用が本文にない、または保存本文の指紋が一致しない（改ざん等）。</p></div>
+   <div class="tile mute fx"><div class="tk"><span class="dot mute"></span>根拠不足（insufficient）</div><p>根拠が0件、または引用も数値もなく確認できない。</p></div>
+  </div>
+  <div class="gs" style="grid-template-columns:1.2fr 1fr">
+   <div class="card" data-d="rules"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-list"/></svg></div><h3>判定の規則（上から順に適用）</h3></div>
+    <table class="tbl"><thead><tr><th>条件</th><th style="width:150px">判定</th></tr></thead><tbody>
+     <tr><td>根拠が0件</td><td><span class="tag mute">根拠不足</span></td></tr>
+     <tr><td>本文の指紋（SHA-256）が不一致／引用が本文に存在しない</td><td><span class="tag bad">矛盾あり</span></td></tr>
+     <tr><td>主張の数値が根拠本文に見つからない</td><td><span class="tag warn">未検証</span></td></tr>
+     <tr><td>引用が実在し、数値もすべて実在</td><td><span class="tag ok">確認済み</span></td></tr>
+     <tr><td>引用も数値もない</td><td><span class="tag mute">根拠不足</span></td></tr>
+    </tbody></table></div>
+   <div class="col">
+    <div class="callout bad" data-d="notsci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-alert"/></svg><div><b>確認済み ＝ 科学的に正しい、ではありません。</b>因果関係・統計的妥当性・原資料の信頼性・新規性・設計基準への適合は保証しません。原資料の文脈と照らして読んでください。</div></div>
+    <div class="card" data-d="howfix"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-tool"/></svg></div><h3>直し方のヒント</h3></div>
+     <ul><li>未検証：主張の数値を本文と同じ表記に（例 30% と 3割は別物）</li><li>矛盾：引用を本文からコピーし直す。出典が <code>tampered</code> なら正しい本文で再登録</li><li>不足：確かめられる出典と引用を追加</li></ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 17 提出・レビュー・承認 ============ -->
+<section class="page" id="p-review" data-group="根拠付きレポート" data-title="提出・レビュー・承認" data-icon="i-thumb" data-lead="レポートは「下書き → レビュー中 → 差し戻し／承認」と進みます。承認の直前に必ず再検証が行われます。">
+ <div class="pb" style="grid-template-columns:1.25fr 1fr">
+  <div class="card" data-d="state"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-flow"/></svg></div><h3>レポートの状態</h3></div>
+   <svg class="svgfx grow" viewBox="0 0 560 300" role="img" aria-label="レポートの状態遷移図">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="f-ac"/></marker></defs>
+    <g fill="none" stroke-width="2.4" class="s-ac" marker-end="url(#ah)">
+     <path d="M130 70H215" class="draw" style="--i:1"/><path d="M345 70H430" class="draw" style="--i:2"/>
+     <path d="M280 100V180" class="draw" style="--i:3"/><path d="M215 213H75V104" class="draw" style="--i:4"/>
+    </g>
+    <g font-size="12.5" font-weight="800" text-anchor="middle">
+     <g class="pop" style="--i:0"><rect x="20" y="42" width="110" height="56" rx="14" class="f-soft s-mut" stroke-width="1.6"/><text x="75" y="66" class="f-ink">下書き</text><text x="75" y="84" class="f-mut" font-size="10">draft・編集可</text></g>
+     <g class="pop" style="--i:1"><rect x="215" y="42" width="130" height="56" rx="14" class="f-soft s-ac" stroke-width="2"/><text x="280" y="66" class="f-ink">レビュー中</text><text x="280" y="84" class="f-mut" font-size="10">in_review・編集不可</text></g>
+     <g class="pop" style="--i:2"><rect x="430" y="42" width="110" height="56" rx="14" class="f-okb s-ok" stroke-width="2"/><text x="485" y="66" class="f-ok">承認</text><text x="485" y="84" class="f-mut" font-size="10">approved</text></g>
+     <g class="pop" style="--i:3"><rect x="215" y="185" width="130" height="56" rx="14" class="f-warnb s-warn" stroke-width="2"/><text x="280" y="209" class="f-warn">差し戻し</text><text x="280" y="227" class="f-mut" font-size="10">changes_requested</text></g>
+    </g>
+    <g font-size="11" class="f-ink2" font-weight="700"><text x="172" y="60" text-anchor="middle">提出</text><text x="388" y="60" text-anchor="middle">承認</text><text x="292" y="145">差し戻し</text><text x="86" y="200">修正して再提出</text></g>
+    <g font-size="10.5" class="f-mut"><text x="390" y="125">承認直前に再検証</text><text x="390" y="141">（版ごとに記録）</text></g>
+    <circle r="6" class="f-ac3"><animateMotion dur="5s" repeatCount="indefinite" path="M130 70H215 M345 70H430"/></circle>
+   </svg>
+  </div>
+  <div class="col">
+   <div class="card" data-d="cond"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-lock"/></svg></div><h3>承認できる条件</h3></div>
+    <table class="tbl"><thead><tr><th>レポート</th><th>必要な条件</th></tr></thead><tbody>
+     <tr><td><b>通常</b></td><td>矛盾あり <b>0件</b>・参照主張の欠落なし（未検証・不足は残数として表示）</td></tr>
+     <tr><td><b>AI 支援</b>として提出</td><td>さらに <b>未検証 0件</b>・<b>根拠不足 0件</b></td></tr>
+    </tbody></table></div>
+   <div class="card" data-d="rule2"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-users"/></svg></div><h3>レビューのきまり</h3></div>
+    <ul><li>提出者本人は承認できない（403）</li><li>差し戻しには <b>10文字以上</b> のコメントが必要</li><li>条件を満たさないと承認は 409 で止まり、理由と該当主張が表示される</li><li>版（v1, v2…）と審査記録はすべて残り、Markdown で書き出せる</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 18 管理パネル ============ -->
+<section class="page" id="p-admin" data-group="サポート" data-title="管理パネル" data-icon="i-shield" data-lead="reviewer と admin は、スタジオ左ナビ下部の「管理」から右側の管理パネルを開けます。">
+ <div class="pb" style="grid-template-columns:1.2fr 1fr">
+  <div class="mock fx" data-d="drawer">
+   <div class="mt"><span class="lg">RI</span><b>スタジオ</b><span class="spacer"></span><span class="pill">Production</span></div>
+   <div class="mb" style="position:relative">
+    <div class="mn"><i><u>01</u>研究仮説登録</i><i><u>02</u>AIタスク管理</i><i><u>03</u>複数AI討論</i><i><u>04</u>根拠・反証</i><i><u>05</u>新仮説比較</i><i><u>06</u>研究報告書</i><i class="on" style="margin-top:auto"><u>⚙</u>管理</i></div>
+    <div class="mc" style="opacity:.35"><div class="sk"></div><div class="sk" style="width:70%"></div><div class="sk" style="height:60px"></div></div>
+    <div class="fx" style="position:absolute;right:0;top:0;bottom:0;width:62%;background:var(--card);border-left:1px solid var(--line);box-shadow:-10px 0 24px rgba(15,23,42,.14);display:flex;flex-direction:column;--d:3">
+     <div style="display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:11.5px"><b style="margin-right:auto">管理</b><span class="tag">利用者</span><span class="tag ok">監査ログ</span><span class="tag mute">× 閉じる</span></div>
+     <div style="padding:8px 10px;display:flex;flex-direction:column;gap:6px;font-size:10.5px" class="mut">
+      <div>2026-12-03 20:54　report.reviewed　approved</div><div>2026-12-03 20:52　report.submitted</div><div>2026-12-03 19:57　ai.candidate_requested</div><div>2026-12-03 19:55　ai.critique_requested</div><div>2026-12-03 19:47　ai.debate_requested</div><div class="sk"></div><div class="sk" style="width:60%"></div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="col">
+   <div class="card" data-d="audit"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"/></svg></div><h3>監査ログ（reviewer / admin）</h3></div>
+    <p>「いつ・だれが・何をしたか」を新しい順に確認できます。ログは追記専用で、書き換え・削除はできません（保持は365日の方針）。AI の利用は、モデル名・件数・応答時間・トークン数が記録され、本文や鍵は記録されません。</p></div>
+   <div class="card" data-d="users"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-users"/></svg></div><h3>利用者（admin のみ）</h3></div>
+    <ul><li>利用者の作成・ロール変更・<b>無効化</b>（証跡を残すため削除ではなく無効化）</li><li>Access の許可リストへの追加は運用側の作業です（詳細運用管理書）</li></ul></div>
+   <div class="card" data-d="close"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></div><h3>閉じ方</h3></div><p><b>× 閉じる</b> または <span class="kbd">Esc</span> でスタジオに戻ります。</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 19 トラブルシューティング ============ -->
+<section class="page" id="p-trouble" data-group="サポート" data-title="困ったとき" data-icon="i-help" data-lead="よくある症状と対処をまとめました。解決しない場合は、画面名・操作・時刻・表示されたメッセージを添えて管理者へ連絡してください。">
+ <div class="pb" style="grid-template-columns:1.6fr 1fr">
+  <div class="card" data-d="table"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-tool"/></svg></div><h3>症状と対処</h3></div>
+   <table class="tbl"><thead><tr><th style="width:210px">症状</th><th>まず試すこと</th></tr></thead><tbody>
+    <tr><td>画面が古い・ボタンが反応しない</td><td><span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">R</span>（新しい版の配備後は必須）</td></tr>
+    <tr><td>「保存に失敗」と出る</td><td>ネットワークを確認。復帰後に「保存済み」になるか確認</td></tr>
+    <tr><td>別の内容に置き換わった</td><td>競合で最新版を再読込した可能性。必要なら JSON 控えから復元</td></tr>
+    <tr><td>読み込みに失敗しました</td><td><b>再読み込み</b> ボタン。続く場合は管理者へ</td></tr>
+    <tr><td>AI ボタンでエラー</td><td>429 は1分待つ／504 は再実行／403 は許可対象外</td></tr>
+    <tr><td>承認できない（409）</td><td>表示された理由（矛盾・未検証・不足）の主張を修正して再提出</td></tr>
+    <tr><td>承認ボタンがない・403</td><td>自分の提出物、またはロールが reviewer / admin でない</td></tr>
+    <tr><td>管理から戻れない</td><td><b>× 閉じる</b> か <span class="kbd">Esc</span></td></tr>
+    <tr><td>ログイン画面に戻される</td><td>セッション期限（8時間）。再ログイン</td></tr>
+   </tbody></table></div>
+  <div class="col">
+   <div class="card accent" data-d="contact"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-mail"/></svg></div><h3>連絡するときに伝えること</h3></div>
+    <ol class="steps"><li><span>どの画面で（例：04 根拠・反証）</span></li><li><span>何をしたら（押したボタン）</span></li><li><span>何が表示されたか（メッセージ・番号）</span></li><li><span>いつ（日時）・研究名</span></li></ol></div>
+   <div class="card" data-d="refresh"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-refresh"/></svg></div><h3>ハードリロードとは</h3></div><p>ブラウザに残った古い画面ファイルを捨てて、最新の画面を読み込み直す操作です。入力中の内容は、保存済み表示を確認してから行いましょう。</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 20 よくある質問 ============ -->
+<section class="page" id="p-faq" data-group="サポート" data-title="よくある質問と注意" data-icon="i-info" data-lead="使う前・使った後によく出る質問です。成果を研究や設計に使う前に、必ず原資料と実験・解析で確かめてください。">
+ <div class="pb g3" style="grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
+  <div class="card" data-d="q1"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cpu"/></svg></div><h3>討論は本物の AI？</h3></div><p>通常の再生・自動進行はルールに基づくシミュレーションです。「✦ AI で〜（β）」を押したときだけ、本物の AI が生成します。</p></div>
+  <div class="card" data-d="q2"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-book"/></svg></div><h3>内蔵資料を引用できる？</h3></div><p>できません。内蔵資料・事例は架空の模擬データです。原論文・公的資料・実測データを自分で確認して使います。</p></div>
+  <div class="card" data-d="q3"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-doccheck"/></svg></div><h3>承認されたら論文に使える？</h3></div><p>承認は規則による確認とレビューの記録です。学術的妥当性や設計上の安全性までは保証しません。</p></div>
+  <div class="card" data-d="q4"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-globe"/></svg></div><h3>インターネットなしで使える？</h3></div><p>Web 版はサーバー接続が必要です。リポジトリには単体 HTML のオフラインデモもありますが、認証・サーバー保存は別物です。</p></div>
+  <div class="card" data-d="q5"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-users"/></svg></div><h3>同時に編集できる？</h3></div><p>リアルタイム共同編集は未実装です。同じ研究を同時に保存すると、後から保存した側に競合が表示されます。</p></div>
+  <div class="card accent" data-d="q6"><div class="hd"><div class="ci"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-layers"/></svg></div><h3>関連する手順書</h3></div><ul><li><b>利用手順書</b>（簡易版）</li><li><b>詳細運用管理書</b>（管理者向け）</li><li>README・<code>docs/</code> の設計書・ADR</li></ul></div>
+ </div>
+</section>
+
+
+      </div>
+      <div class="welcome" role="note"><span class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-headset"/></svg></span><span>ナレーターが音声と字幕で<b>全章を自動解説</b>します</span><button type="button" class="tb" id="welcomeStart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-play"/></svg> 再生</button><button type="button" id="welcomeClose" aria-label="閉じる">×</button></div>
+    </div>
+    <div class="demo" id="demo" role="region" aria-label="自動解説デモの操作と字幕">
+      <div class="d-top">
+        <span class="d-badge"><span class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-headset"/></svg></span>自動解説</span>
+        <span class="d-step" id="dStep">解説 0 / 0</span>
+        <span class="d-voice" id="dVoice"></span>
+        <span class="spacer"></span>
+        <button class="dc" id="dRestart" type="button" title="最初から"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-restart"/></svg> 最初から</button>
+        <button class="dc" id="dPrev" type="button" title="前の解説（←）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <button class="dc" id="dPause" type="button" title="一時停止／再開（Space）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-pause"/></svg> 一時停止</button>
+        <button class="dc" id="dNext" type="button" title="次の解説（→）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button class="dc red" id="dStop" type="button" title="停止（Esc）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-stop"/></svg> 停止</button>
+        <button class="dc" id="dAudio" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-audio"/></svg> 音声 ON</button>
+        <button class="dc" id="dCap" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cc"/></svg> 字幕 ON</button>
+        <select class="dc" id="dRate" aria-label="話す速さ"><option value="0.85">ゆっくり</option><option value="1">標準</option><option value="1.15">少し速く</option><option value="1.3">速く</option></select>
+        <select class="dc" id="dVoiceSel" aria-label="ナレーターの声"></select>
+      </div>
+      <div class="d-sub"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><div class="sub" id="sub" aria-live="polite"></div></div>
+      <div class="d-prog"><i id="dProg"></i></div>
+      <div class="d-note" id="dNote" aria-live="polite"></div>
+    </div>
+  </main>
+</div>
+<div id="spot" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l16 9.5-7 1.6L9.5 20z" fill="#fff" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+<script type="application/json" id="narr">[{"p": "p-cover", "t": "[data-d=hero]", "s": "ようこそ。RIHRP Research Studio の詳細利用手順書です。研究の問いと根拠をつなぐ、研究スタジオの使い方を、画面の順番どおりにご案内します。"}, {"p": "p-cover", "t": "[data-d=hero]", "s": "研究は、仮説、タスク、討論、根拠、比較、報告の、六つのステップで進めます。さらに、出典と主張を結び付けて検証し、承認まで進める根拠付きレポートの機能があります。"}, {"p": "p-cover", "t": "[data-d=who]", "s": "研究者、レビュアー、管理者、閲覧者。役割ごとに、特に読んでいただきたい章をまとめました。"}, {"p": "p-cover", "t": "[data-d=howto]", "s": "左のメニューで章を選べます。矢印キーで前後に移動し、Dキーで、この自動解説を開始、停止できます。下のバーで、音声と字幕のオンオフ、話す速さを変えられます。"}, {"p": "p-rules", "t": "[data-d=promise]", "s": "使い始める前に、三つの約束です。根拠を残すこと。AIの内容は採用前に確認すること。そして、承認は提出者とは別の人が行うことです。"}, {"p": "p-rules", "t": "[data-d=twokinds]", "s": "この画面には、二種類のAIがあります。自動進行や討論の再生は、ルールで動くシミュレーションです。一方、βと書かれたAI支援のボタンは、本物の大規模言語モデルが生成します。"}, {"p": "p-rules", "t": "[data-d=terms]", "s": "出典、主張、引用、根拠、検証。この手順書でよく使う言葉です。引用は、出典の本文から一字一句そのまま抜き出した文章のことです。"}, {"p": "p-login", "t": "[data-d=seq]", "s": "ログインのしくみです。URLを開くと、Cloudflare Accessが本人確認を行います。届いたコードを入力すると、署名付きのトークンがアプリに渡されます。"}, {"p": "p-login", "t": "[data-d=seq]", "s": "アプリは、署名と期限、そして許可されたメールアドレスかどうかを検証してから、セッションを発行します。確認できない場合は、安全側に倒して拒否します。"}, {"p": "p-login", "t": "[data-d=steps]", "s": "手順はかんたんです。Edge か ChromeでURLを開き、会社のメールで本人確認をすると、スタジオが自動で開きます。"}, {"p": "p-login", "t": "[data-d=trouble]", "s": "入れないときは、許可リスト、ログインの回数制限、セッションの期限を確認してください。セッションは最長8時間です。"}, {"p": "p-roles", "t": "[data-d=matrix]", "s": "ロールは四種類です。研究の作成やAI支援は、admin と editor。レポートの承認と監査ログの閲覧は、reviewer と adminが行えます。"}, {"p": "p-roles", "t": "[data-d=matrix]", "s": "管理者であっても、自分が提出したレポートは承認できません。職務の分離を、システムが確実に守ります。"}, {"p": "p-roles", "t": "[data-d=change]", "s": "権限を変えてほしいときは、氏名、メール、必要なロール、理由を、管理者に連絡してください。変更は監査ログに残ります。"}, {"p": "p-screen", "t": "[data-d=mock]", "s": "ログインすると、スタジオが開きます。画面は、上部バー、左のナビ、作業エリアの、三つに分かれています。"}, {"p": "p-screen", "t": "[data-d=topbar]", "s": "上部バーには、本番環境を示すProduction の表示、全体の進捗、研究の切り替え、新規研究、そしてJSON の保存と読み込みがあります。"}, {"p": "p-screen", "t": "[data-d=leftnav]", "s": "左のナビでは、01〜06 のステップと、それぞれの状況が分かります。下の方に、管理とログアウトがあります。"}, {"p": "p-save", "t": "[data-d=create]", "s": "新しい研究は、上部の、新規研究ボタンで作ります。架空の研究事例を複製して、練習に使うこともできます。"}, {"p": "p-save", "t": "[data-d=autosave]", "s": "編集した内容は、サーバーに自動で保存されます。上部の表示が、保存済みになっていることを確かめましょう。別のタブや別の人が先に保存していると、競合として最新の内容を読み込み直します。"}, {"p": "p-save", "t": "[data-d=json]", "s": "大事な節目には、JSON 保存で控えを取っておくと安心です。"}, {"p": "p-save", "t": "[data-d=caution]", "s": "社外秘や個人情報は、会社の生成AI利用ガイドラインで許された範囲だけを入力してください。"}, {"p": "p-s01", "t": "[data-d=fields]", "s": "ここからは研究フローです。01 研究仮説登録では、テーマ名、分野、仮説、背景、前提条件、そして予算や期間などの制約を入力します。"}, {"p": "p-s01", "t": "[data-d=example]", "s": "よい仮説には、何を、どの条件で、何と比べ、どの指標がどれだけ変わるか、そしてなぜそうなるか、が入っています。"}, {"p": "p-s01", "t": "[data-d=live]", "s": "右側の仮説構造チェックが、入力に合わせてリアルタイムに評価します。足りない要素を補っていきましょう。"}, {"p": "p-s01", "t": "[data-d=buttons]", "s": "改訂として記録で、仮説の版を残せます。研究フローを開始で手動で進めるか、ワンクリックで最後まで自動で進めます。"}, {"p": "p-s02", "t": "[data-d=dag]", "s": "02 AIタスク管理です。仮説から分解された10件のタスクが、依存関係に従って、最大3件ずつ並行して進みます。"}, {"p": "p-s02", "t": "[data-d=ctrl]", "s": "実行開始、一時停止、ステップ実行、全体を再実行のボタンがあります。速度は、0.5倍から4倍まで選べます。"}, {"p": "p-s02", "t": "[data-d=approve]", "s": "◆印が付いたタスクは、完了すると承認待ちで止まります。内容を確認して、承認するか、差し戻して再実行してください。"}, {"p": "p-tour", "t": "[data-d=chain]", "s": "ワンクリック実行では、02〜06 までを、自動で順番に表示しながら進めます。"}, {"p": "p-tour", "t": "[data-d=chain]", "s": "承認待ちになると、勝手に承認はせず、停止して待ちます。あなたが承認すると、自動で再開します。"}, {"p": "p-tour", "t": "[data-d=tip]", "s": "まず一回通して全体像をつかみ、気になるステップに戻って深める使い方がおすすめです。"}, {"p": "p-s03", "t": "[data-d=ring]", "s": "03 複数AI討論です。ファシリテーター、文献調査、根拠検証、方法論、批判、仮説創出、倫理と安全、統合評価の、8体のエージェントが議論します。"}, {"p": "p-s03", "t": "[data-d=play]", "s": "討論を再生ボタンで、発言が順番に表示されます。すべて表示や、再生成もできます。"}, {"p": "p-s03", "t": "[data-d=speak]", "s": "あなたも研究者として発言できます。反論や条件の変更を書いて送ると、関係するエージェントが応答し、計画や評価が更新されます。"}, {"p": "p-s03", "t": "[data-d=aideb]", "s": "「AI で討論を生成（β）」を押すと、本物のAIが討論を作ります。プレビューを読んで、納得できれば採用、不要なら破棄してください。"}, {"p": "p-s04", "t": "[data-d=evid]", "s": "04 根拠・反証です。テキストやCSVなどのファイルを取り込むか、手動で資料を追加します。"}, {"p": "p-s04", "t": "[data-d=rate]", "s": "資料ごとに、信頼性と関連度が評価されます。根拠に含めるか、除外するかも切り替えられます。"}, {"p": "p-s04", "t": "[data-d=crit]", "s": "批判レビューでは、指摘に重要度があります。対応したら対応済に、的外れなら却下にします。"}, {"p": "p-s04", "t": "[data-d=ethics]", "s": "研究倫理と安全では、作業の安全、個人データの扱い、周辺への影響などの確認項目が示されます。"}, {"p": "p-s04", "t": "[data-d=aicrit]", "s": "AIで批判を提案すると、採用した指摘は、重要度低、未対応で追加されます。内容を読んで、重要度を見直してください。"}, {"p": "p-s05", "t": "[data-d=radar]", "s": "05 新仮説比較です。根拠、検証可能性、実験負担の低さ、重要性、新規性の、五つの例示指標で候補を比べます。"}, {"p": "p-s05", "t": "[data-d=judge]", "s": "候補ごとに、採択、保留、却下、修正を選べます。採択した候補を主仮説にして、研究フローを再実行することもできます。"}, {"p": "p-s05", "t": "[data-d=weight]", "s": "重みを変えると順位が変わることがあります。順位よりも、なぜ選ぶのかを説明できることを大切にしてください。"}, {"p": "p-s05", "t": "[data-d=aicand]", "s": "AIで候補を提案した場合、AIは採点をしません。採用した後、既存のルールで採点されます。"}, {"p": "p-s06", "t": "[data-d=report]", "s": "06 研究報告書です。仮説から判断までの研究の過程が、報告書の草案にまとまります。"}, {"p": "p-s06", "t": "[data-d=dl]", "s": "HTML、テキスト、JSON で保存できるほか、印刷機能でPDFにもできます。"}, {"p": "p-s06", "t": "[data-d=notdb]", "s": "ただし、ここでの保存はダウンロードです。データベースに残る正式なレポートは、根拠付きレポートの機能で作ります。"}, {"p": "p-ai", "t": "[data-d=four]", "s": "AI支援は、討論、批判、候補、そして主張の下書きの、四つの場面で使えます。"}, {"p": "p-ai", "t": "[data-d=flow]", "s": "ボタンは一回だけ押し、20秒から30秒ほど待ちます。結果はプレビューで、採用したものだけが保存されます。AIが作った引用は、出典の本文に実在するものだけが登録されます。"}, {"p": "p-ai", "t": "[data-d=errors]", "s": "エラーが出たときは番号を確認してください。429 は回数制限で、一人あたり1分間に5回までです。504 は時間切れ、403 は、その研究でAI支援が許可されていないことを示します。"}, {"p": "p-src", "t": "[data-d=pipeline]", "s": "ここからは根拠付きレポートです。出典を登録し、本文の指紋を保存し、主張を書き、引用で結び付けて、レポートに配置します。"}, {"p": "p-src", "t": "[data-d=source]", "s": "出典の本文は、テキストで貼り付けます。登録した本文は上書きできず、誤りがあれば正しい本文で登録し直します。"}, {"p": "p-src", "t": "[data-d=claim]", "s": "主張の数値は、引用の中に同じ表記で含めてください。表記が違うと、検証で見つかりません。"}, {"p": "p-src", "t": "[data-d=draft]", "s": "AI下書きを使うと、主張と逐語引用の候補が、最大8件出てきます。良いものだけを採用し、自分の言葉で整えましょう。"}, {"p": "p-verify", "t": "[data-d=tiles]", "s": "検証の結果は四種類です。確認済み、未検証、矛盾あり、根拠不足。AIは使わず、決まった規則で毎回判定します。"}, {"p": "p-verify", "t": "[data-d=rules]", "s": "根拠がなければ根拠不足。指紋の不一致や、本文にない引用は矛盾あり。数値が見つからなければ未検証です。"}, {"p": "p-verify", "t": "[data-d=notsci]", "s": "大切な注意です。確認済みは、科学的に正しいという意味ではありません。原資料の文脈と照らして、必ず読み直してください。"}, {"p": "p-review", "t": "[data-d=state]", "s": "レポートは、下書きから提出してレビュー中になり、承認されるか、差し戻されます。差し戻されたら修正して再提出します。"}, {"p": "p-review", "t": "[data-d=cond]", "s": "承認には、矛盾ありが0件であることが必要です。AI支援として提出したレポートは、さらに未検証と根拠不足も0件でなければなりません。"}, {"p": "p-review", "t": "[data-d=rule2]", "s": "提出者本人は承認できません。差し戻しには、10文字以上のコメントが必要です。版と審査の記録は、すべて残ります。"}, {"p": "p-admin", "t": "[data-d=drawer]", "s": "管理パネルは、左ナビの下にある管理から、右側に開きます。"}, {"p": "p-admin", "t": "[data-d=audit]", "s": "監査ログでは、いつ、だれが、何をしたかを確認できます。記録は追記専用で、書き換えや削除はできません。"}, {"p": "p-admin", "t": "[data-d=users]", "s": "利用者の管理はadmin だけが行えます。証跡を残すため、利用者は削除ではなく無効化します。"}, {"p": "p-trouble", "t": "[data-d=table]", "s": "困ったときの対処表です。画面が古いときは、Ctrl と Shift と R で、ハードリロードしてください。"}, {"p": "p-trouble", "t": "[data-d=contact]", "s": "解決しないときは、どの画面で、何をしたら、何が表示されたか、そして日時を添えて、管理者へ連絡してください。"}, {"p": "p-faq", "t": "[data-d=q1]", "s": "最後に、よくある質問です。討論の再生はシミュレーションで、β のボタンを押したときだけ、本物のAIが生成します。"}, {"p": "p-faq", "t": "[data-d=q3]", "s": "承認は、規則による確認とレビューの記録です。研究や設計に使う前に、必ず原資料と実験、解析で確かめてください。"}, {"p": "p-faq", "t": "[data-d=q6]", "s": "管理者の方は、詳細運用管理書もあわせてご覧ください。以上で、詳細利用手順書の自動解説を終わります。ご覧いただき、ありがとうございました。"}]</script>
+<script type="application/json" id="yomi">[["✦", ""], ["◆印", "ひし形の印"], ["429", "よんにーきゅう"], ["504", "ごーまるよん"], ["403", "よんまるさん"], ["01〜06", "ゼロイチからゼロロク"], ["02〜06", "ゼロニからゼロロク"], ["01 ", "ゼロイチ、"], ["02 ", "ゼロニ、"], ["03 ", "ゼロサン、"], ["04 ", "ゼロヨン、"], ["05 ", "ゼロゴ、"], ["06 ", "ゼロロク、"], ["0.5倍", "0.5倍"], ["Edge", "エッジ"], ["Chrome", "クローム"], ["Production", "プロダクション"]]</script>
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var KEY=document.body.getAttribute('data-key')||'manual';
+
+/* ---------------- build pages & nav ---------------- */
+var pages=$$('.page');
+var nav=$('#nav');
+var lastGroup=null;
+pages.forEach(function(p,i){
+  var g=p.getAttribute('data-group'),t=p.getAttribute('data-title'),ic=p.getAttribute('data-icon')||'i-book';
+  var no=String(i+1).padStart(2,'0');
+  if(g!==lastGroup){var h=document.createElement('div');h.className='ng';h.textContent=g;nav.appendChild(h);lastGroup=g}
+  var b=document.createElement('button');b.className='ni';b.type='button';b.setAttribute('data-i',i);
+  b.innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#'+ic+'"/></svg><span class="lb"></span><span class="no">'+no+'</span>';
+  b.querySelector('.lb').textContent=t;b.title=t;
+  b.addEventListener('click',function(){userNav();show(i)});
+  nav.appendChild(b);
+  /* header */
+  var ph=document.createElement('div');ph.className='ph';
+  ph.innerHTML='<div class="num">'+no+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#'+ic+'"/></svg></div><div class="tt"><div class="grp"></div><h2></h2><p class="lead"></p></div>';
+  ph.querySelector('.grp').textContent=g;ph.querySelector('h2').textContent=t;ph.querySelector('.lead').textContent=p.getAttribute('data-lead')||'';
+  p.insertBefore(ph,p.firstChild);
+  /* stagger indices */
+  $$('.card,.fx',p).forEach(function(c,k){if(!c.style.getPropertyValue('--d'))c.style.setProperty('--d',k)});
+  $$('.tbl tbody',p).forEach(function(tb){$$('tr',tb).forEach(function(r,k){r.style.setProperty('--i',k)})});
+  $$('.steps',p).forEach(function(ol){$$('li',ol).forEach(function(r,k){r.style.setProperty('--i',k)})});
+});
+var navBtns=$$('.ni');
+var cur=-1;
+var crumb=$('#crumb'),pgc=$('#pgc'),bar=$('#bar');
+
+function show(i){
+  if(i<0||i>=pages.length)return;
+  if(i===cur){fit();return}
+  pages.forEach(function(p,k){p.classList.toggle('on',k===i)});
+  navBtns.forEach(function(b,k){b.classList.toggle('on',k===i);if(k===i){b.setAttribute('aria-current','page');b.classList.add('seen')}else b.removeAttribute('aria-current')});
+  cur=i;
+  var p=pages[i];
+  crumb.innerHTML='';var g=document.createElement('span');g.textContent=p.getAttribute('data-group')+' / ';var b=document.createElement('b');b.textContent=p.getAttribute('data-title');crumb.appendChild(g);crumb.appendChild(b);
+  pgc.textContent=(i+1)+' / '+pages.length;
+  bar.style.width=((i+1)/pages.length*100)+'%';
+  try{history.replaceState(null,'','#'+p.id)}catch(e){}
+  runCounters(p);runTypers(p);
+  fit();
+}
+function userNav(){if(D.running)stopDemo();var w=$('.welcome');if(w)w.style.display='none'}
+
+/* ---------------- fit stage (no scroll) ---------------- */
+var wrap=$('#stageWrap'),stage=$('#stage');
+var W=1240,H=720;
+function fit(){
+  var w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;
+  var s=Math.min(w/W,h/H);
+  /* fill the whole area: grow the logical canvas in the free direction (capped) */
+  var lw=Math.min(w/s,W*1.22),lh=Math.min(h/s,H*1.18);
+  var x=Math.max(0,(w-lw*s)/2),y=Math.max(0,(h-lh*s)/2);
+  stage.style.width=lw+'px';stage.style.height=lh+'px';
+  stage.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';
+  if(D.running&&D.target)setTimeout(function(){placeSpot(D.target)},20);
+}
+if('ResizeObserver' in window){new ResizeObserver(fit).observe(wrap)}else{window.addEventListener('resize',fit)}
+
+/* ---------------- counters & typers ---------------- */
+function runCounters(p){
+  $$('[data-count]',p).forEach(function(el){
+    var to=parseFloat(el.getAttribute('data-count')),dec=(el.getAttribute('data-count').split('.')[1]||'').length,t0=null,dur=1300;
+    function step(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/dur);k=1-Math.pow(1-k,3);el.textContent=(to*k).toFixed(dec);if(k<1)requestAnimationFrame(step)}
+    el.textContent=(0).toFixed(dec);requestAnimationFrame(step);
+  });
+}
+var typerTimers=[];
+function runTypers(p){
+  typerTimers.forEach(clearTimeout);typerTimers=[];
+  $$('[data-type]',p).forEach(function(el){
+    if(!el._full)el._full=el.textContent;
+    var full=el._full,i=0;el.textContent='';el.classList.add('caret');
+    function tick(){i++;el.textContent=full.slice(0,i);if(i<full.length)typerTimers.push(setTimeout(tick,28+Math.random()*40));else typerTimers.push(setTimeout(function(){el.classList.remove('caret')},1500))}
+    typerTimers.push(setTimeout(tick,500));
+  });
+}
+
+/* ---------------- keyboard ---------------- */
+document.addEventListener('keydown',function(e){
+  if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var k=e.key;
+  if(k==='Escape'&&D.running){stopDemo();return}
+  if(k===' '&&D.running){e.preventDefault();togglePause();return}
+  if(k==='d'||k==='D'){e.preventDefault();D.running?stopDemo():startDemo(cur);return}
+  if(k==='ArrowDown'||k==='ArrowRight'||k==='PageDown'){e.preventDefault();if(D.running){nextStep();return}show(Math.min(pages.length-1,cur+1))}
+  else if(k==='ArrowUp'||k==='ArrowLeft'||k==='PageUp'){e.preventDefault();if(D.running){prevStep();return}show(Math.max(0,cur-1))}
+  else if(k==='Home'){e.preventDefault();userNav();show(0)}
+  else if(k==='End'){e.preventDefault();userNav();show(pages.length-1)}
+});
+$('#prevBtn').addEventListener('click',function(){if(D.running)prevStep();else show(Math.max(0,cur-1))});
+$('#nextBtn').addEventListener('click',function(){if(D.running)nextStep();else show(Math.min(pages.length-1,cur+1))});
+
+/* ================= auto narration demo ================= */
+var STEPS=[];
+try{STEPS=JSON.parse($('#narr').textContent)}catch(e){STEPS=[]}
+var YOMI=[];
+try{YOMI=JSON.parse(($('#yomi')||{}).textContent||'[]')}catch(e){YOMI=[]}
+var BASE_YOMI=[["RIHRP","アールアイエイチアールピー"],["Cloudflare","クラウドフレア"],["PostgreSQL","ポストグレス"],["systemd","システムディー"],["JSON","ジェイソン"],["HTML","エイチティーエムエル"],["PDF","ピーディーエフ"],["URL","ユーアールエル"],["API","エーピーアイ"],["SHA-256","シャー256"],["JWT","ジェイダブリューティー"],["LLM","エルエルエム"],["AI","エーアイ"],["DB","データベース"],["CI","シーアイ"],["Esc","エスケープ"],["Ctrl","コントロール"],["Shift","シフト"],["β","ベータ"],["admin","アドミン"],["editor","エディター"],["reviewer","レビュアー"],["viewer","ビューアー"],["×","かける"],["〜","から"],["→","、"],["／","、"],["・","、"]];
+var ALLY=YOMI.concat(BASE_YOMI).filter(function(x){return x&&x[0]}).sort(function(a,b){return b[0].length-a[0].length});
+function yomi(s){var all=ALLY;for(var i=0;i<all.length;i++){s=s.split(all[i][0]).join(all[i][1])}return s.replace(/[「」『』（）()【】]/g,' ')}
+function splitSent(t){var out=[],buf='';for(var i=0;i<t.length;i++){buf+=t[i];if('。！？!?'.indexOf(t[i])>=0){out.push(buf.trim());buf=''}}if(buf.trim())out.push(buf.trim());return out}
+
+var D={running:false,paused:false,idx:0,si:0,sents:[],audio:store.get(KEY+'.audio','1')==='1',cap:store.get(KEY+'.cap','1')==='1',rate:parseFloat(store.get(KEY+'.rate','1'))||1,voiceURI:store.get(KEY+'.voice',''),voice:null,token:0,timer:null,watch:null,raf:null,target:null,bRatio:0,t0:0,est:0};
+var sub=$('#sub'),dStep=$('#dStep'),dNote=$('#dNote'),dVoice=$('#dVoice'),dProg=$('#dProg');
+var demoBtn=$('#demoBtn'),demoLbl=$('#demoLbl');
+var bPause=$('#dPause'),bAudio=$('#dAudio'),bCap=$('#dCap'),sRate=$('#dRate'),sVoice=$('#dVoiceSel');
+var spot=$('#spot'),cursor=$('#cursor');
+var hasTTS=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+
+/* voice selection: prefer natural female Japanese voices */
+var FEMALE=[/Nanami/i,/Aoi/i,/Mayu/i,/Shiori/i,/Google\s*日本語/i,/Kyoko/i,/O-?ren/i,/Haruka/i,/Ayumi/i,/Sayaka/i,/Hikari/i,/Mizuki/i,/Female/i,/女性/];
+var MALE=/Ichiro|Keita|Otoya|Hattori|Daichi|Naoki|Takumi|Kenji|Hiroshi|Male|男性/i;
+function jaVoices(){if(!hasTTS)return[];return (speechSynthesis.getVoices()||[]).filter(function(v){return /^ja(-|_|$)/i.test(v.lang)||/japan|日本/i.test(v.name)})}
+function rank(v){var n=v.name+' '+(v.voiceURI||'');if(MALE.test(n))return 900;for(var i=0;i<FEMALE.length;i++){if(FEMALE[i].test(n))return i*10-(/Natural|Online|Neural/i.test(n)?5:0)}return 500-(/Natural|Online|Neural/i.test(n)?5:0)}
+function refreshVoices(){
+  var vs=jaVoices().sort(function(a,b){return rank(a)-rank(b)});
+  sVoice.innerHTML='';
+  if(!vs.length){var o=document.createElement('option');o.textContent=hasTTS?'日本語音声なし（字幕のみ）':'音声合成に非対応';o.value='';sVoice.appendChild(o);D.voice=null;dVoice.textContent='音声：字幕のみで再生';return}
+  vs.forEach(function(v){var o=document.createElement('option');o.value=v.voiceURI;o.textContent=(rank(v)<200?'♀ ':MALE.test(v.name)?'♂ ':'')+v.name.replace(/Microsoft\s*/,'').replace(/\s*-\s*Japanese.*$/,'');sVoice.appendChild(o)});
+  var pick=vs.filter(function(v){return v.voiceURI===D.voiceURI})[0]||vs[0];
+  D.voice=pick;sVoice.value=pick.voiceURI;dVoice.textContent='ナレーター：'+pick.name;
+}
+if(hasTTS){refreshVoices();if(speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',refreshVoices);else speechSynthesis.onvoiceschanged=refreshVoices;setTimeout(refreshVoices,600);setTimeout(refreshVoices,2000)}
+else refreshVoices();
+sVoice.addEventListener('change',function(){var v=jaVoices().filter(function(x){return x.voiceURI===sVoice.value})[0];if(v){D.voice=v;D.voiceURI=v.voiceURI;store.set(KEY+'.voice',v.voiceURI);dVoice.textContent='ナレーター：'+v.name;if(D.running&&!D.paused)replaySentence()}});
+
+function note(m){dNote.textContent=m;clearTimeout(note.t);note.t=setTimeout(function(){dNote.textContent=''},7000)}
+function syncCtl(){
+  bAudio.setAttribute('aria-pressed',String(D.audio));bAudio.lastChild.textContent=D.audio?' 音声 ON':' 音声 OFF';
+  bCap.setAttribute('aria-pressed',String(D.cap));bCap.lastChild.textContent=D.cap?' 字幕 ON':' 字幕 OFF';
+  document.body.classList.toggle('cap-off',!D.cap);
+  sRate.value=String(D.rate);
+  bPause.lastChild.textContent=D.paused?' 再開':' 一時停止';
+  bPause.querySelector('use').setAttribute('href',D.paused?'#i-play':'#i-pause');
+}
+
+/* subtitles rendering with karaoke progress */
+function renderSub(text){
+  sub.innerHTML='';var frag=document.createDocumentFragment();
+  for(var i=0;i<text.length;i++){var s=document.createElement('span');s.textContent=text[i];frag.appendChild(s)}
+  sub.appendChild(frag);sub._spans=$$('span',sub);sub._lit=0;
+}
+function setSubProgress(r){
+  var sp=sub._spans||[];var n=Math.min(sp.length,Math.round(sp.length*r));
+  if(n===sub._lit)return;
+  for(var i=0;i<sp.length;i++){sp[i].className=i<n?'h':''}
+  sub._lit=n;
+}
+function progLoop(tok){
+  cancelAnimationFrame(D.raf);
+  (function f(){if(tok!==D.token)return;var el=(performance.now()-D.t0)/1000;var r=Math.max(D.bRatio,Math.min(.97,el/D.est));setSubProgress(r);D.raf=requestAnimationFrame(f)})();
+}
+
+/* spotlight & cursor */
+function placeSpot(el){
+  if(!el){spot.classList.remove('on');cursor.classList.remove('on');return}
+  var r=el.getBoundingClientRect();var pad=6;
+  spot.style.left=(r.left-pad)+'px';spot.style.top=(r.top-pad)+'px';spot.style.width=(r.width+pad*2)+'px';spot.style.height=(r.height+pad*2)+'px';
+  spot.classList.add('on');
+}
+function moveCursor(el){
+  if(!el){cursor.classList.remove('on');return}
+  var r=el.getBoundingClientRect();
+  cursor.classList.add('on');
+  cursor.style.left=(r.left+Math.min(r.width*.5,r.width-24))+'px';
+  cursor.style.top=(r.top+Math.min(r.height*.45,r.height-18))+'px';
+  clearTimeout(moveCursor.t);moveCursor.t=setTimeout(function(){cursor.classList.remove('click');void cursor.offsetWidth;cursor.classList.add('click')},950);
+}
+
+function clearTimers(){clearTimeout(D.timer);clearTimeout(D.watch);cancelAnimationFrame(D.raf);D.timer=D.watch=null}
+function cancelSpeech(){D.token++;clearTimers();document.body.classList.remove('speaking');if(hasTTS){try{speechSynthesis.cancel()}catch(e){}}}
+
+function pageIndexOf(id){for(var i=0;i<pages.length;i++)if(pages[i].id===id)return i;return -1}
+
+function applyStep(){
+  var s=STEPS[D.idx];if(!s)return;
+  var pi=pageIndexOf(s.p);var changed=pi!==cur;
+  if(pi>=0)show(pi);
+  navBtns.forEach(function(b,k){b.classList.toggle('talk',k===pi)});
+  dStep.textContent='解説 '+(D.idx+1)+' / '+STEPS.length;
+  dProg.style.width=((D.idx+1)/STEPS.length*100)+'%';
+  D.sents=splitSent(s.s);D.si=0;
+  var tok=++D.token;
+  var delay=changed?650:250;
+  D.target=null;placeSpot(null);
+  D.timer=setTimeout(function(){
+    if(tok!==D.token)return;
+    var el=s.t?$(s.t,pages[pi]):null;
+    D.target=el;placeSpot(el);moveCursor(el);
+    speakSentence();
+  },delay);
+}
+
+function speakSentence(){
+  if(!D.running||D.paused)return;
+  var text=D.sents[D.si];
+  if(text===undefined){afterStep();return}
+  var tok=++D.token;
+  renderSub(text);
+  var said=yomi(text);
+  D.bRatio=0;D.t0=performance.now();
+  D.est=Math.max(1.6,said.length*0.135/D.rate);
+  progLoop(tok);
+  var done=function(){if(tok!==D.token)return;clearTimers();setSubProgress(1);document.body.classList.remove('speaking');D.si++;D.timer=setTimeout(function(){if(tok===D.token)speakSentence()},240)};
+  if(!D.audio||!hasTTS||!D.voice){
+    if(D.audio&&!D._warned){D._warned=true;note(hasTTS?'日本語の音声が見つからないため、字幕だけで再生します（Edge や Chrome では日本語の女性音声を選べます）。':'このブラウザは音声合成に対応していないため、字幕だけで再生します。')}
+    document.body.classList.add('speaking');
+    D.timer=setTimeout(done,D.est*1000+300);return;
+  }
+  var u=new SpeechSynthesisUtterance(said);
+  u.lang='ja-JP';u.voice=D.voice;u.rate=D.rate;u.pitch=rank(D.voice)<200?1.04:1.12;u.volume=1;
+  u.onstart=function(){if(tok!==D.token)return;document.body.classList.add('speaking');D.t0=performance.now()};
+  u.onboundary=function(ev){if(tok!==D.token)return;if(typeof ev.charIndex==='number')D.bRatio=Math.min(.97,(ev.charIndex+(ev.charLength||1))/said.length)};
+  u.onend=done;
+  u.onerror=function(ev){if(tok!==D.token)return;if(ev&&(ev.error==='interrupted'||ev.error==='canceled'))return;note('音声の再生に失敗したため、字幕で続けます。');D.timer=setTimeout(done,D.est*1000)};
+  try{speechSynthesis.cancel()}catch(e){}
+  setTimeout(function(){if(tok!==D.token)return;try{speechSynthesis.speak(u)}catch(e){D.timer=setTimeout(done,D.est*1000)}},60);
+  D.watch=setTimeout(function(){if(tok===D.token){try{speechSynthesis.cancel()}catch(e){}done()}},(D.est*2.6+5)*1000);
+}
+function replaySentence(){cancelSpeech();speakSentence()}
+
+function afterStep(){
+  if(!D.running)return;
+  if(D.idx>=STEPS.length-1){finishDemo();return}
+  var tok=++D.token;
+  D.timer=setTimeout(function(){if(tok!==D.token||!D.running||D.paused)return;D.idx++;applyStep()},520);
+}
+function firstStepOfPage(pi){var id=pages[pi]?pages[pi].id:null;for(var i=0;i<STEPS.length;i++)if(STEPS[i].p===id)return i;return 0}
+
+function startDemo(fromPage){
+  if(!STEPS.length)return;
+  D.running=true;D.paused=false;D._warned=false;
+  D.idx=(typeof fromPage==='number'&&fromPage>0)?firstStepOfPage(fromPage):0;
+  document.body.classList.add('demo-on');
+  demoBtn.classList.add('run');demoLbl.textContent='解説を停止';demoBtn.querySelector('use').setAttribute('href','#i-stop');
+  syncCtl();
+  if(hasTTS&&!D.voice)refreshVoices();
+  setTimeout(function(){fit();applyStep()},60);
+}
+function stopDemo(){
+  cancelSpeech();D.running=false;D.paused=false;D.target=null;
+  document.body.classList.remove('demo-on','speaking');
+  demoBtn.classList.remove('run');demoLbl.textContent='自動解説デモ';demoBtn.querySelector('use').setAttribute('href','#i-play');
+  placeSpot(null);moveCursor(null);navBtns.forEach(function(b){b.classList.remove('talk')});
+  setTimeout(fit,30);
+}
+function finishDemo(){
+  cancelSpeech();renderSub('自動解説はここまでです。左のメニューから、気になる項目をもう一度ご覧ください。');setSubProgress(1);
+  placeSpot(null);moveCursor(null);D.running=false;
+  demoBtn.classList.remove('run');demoLbl.textContent='自動解説デモ';demoBtn.querySelector('use').setAttribute('href','#i-play');
+  setTimeout(function(){if(!D.running){document.body.classList.remove('demo-on');navBtns.forEach(function(b){b.classList.remove('talk')});fit()}},4000);
+}
+function togglePause(){
+  if(!D.running)return;D.paused=!D.paused;syncCtl();
+  if(D.paused){cancelSpeech();}
+  else{speakSentence()}
+}
+function nextStep(){if(!D.running)return;cancelSpeech();D.paused=false;syncCtl();if(D.idx<STEPS.length-1){D.idx++;applyStep()}else finishDemo()}
+function prevStep(){if(!D.running)return;cancelSpeech();D.paused=false;syncCtl();D.idx=Math.max(0,D.idx-1);applyStep()}
+
+demoBtn.addEventListener('click',function(){if(D.running)stopDemo();else startDemo(cur)});
+$('#dRestart').addEventListener('click',function(){cancelSpeech();if(!D.running){startDemo(0);return}D.paused=false;syncCtl();D.idx=0;applyStep()});
+bPause.addEventListener('click',togglePause);
+$('#dPrev').addEventListener('click',prevStep);
+$('#dNext').addEventListener('click',nextStep);
+$('#dStop').addEventListener('click',stopDemo);
+bAudio.addEventListener('click',function(){D.audio=!D.audio;store.set(KEY+'.audio',D.audio?'1':'0');syncCtl();if(D.running&&!D.paused)replaySentence()});
+bCap.addEventListener('click',function(){D.cap=!D.cap;store.set(KEY+'.cap',D.cap?'1':'0');syncCtl()});
+sRate.addEventListener('change',function(){D.rate=parseFloat(sRate.value)||1;store.set(KEY+'.rate',String(D.rate));if(D.running&&!D.paused)replaySentence()});
+setTimeout(function(){var w=$('.welcome');if(w&&!D.running)w.style.display='none'},16000);
+var wl=$('#welcomeClose');if(wl)wl.addEventListener('click',function(){wl.parentNode.style.display='none'});
+var ws=$('#welcomeStart');if(ws)ws.addEventListener('click',function(){startDemo(0)});
+window.addEventListener('beforeunload',function(){if(hasTTS){try{speechSynthesis.cancel()}catch(e){}}});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&D.running&&!D.paused)togglePause()});
+
+/* initial */
+syncCtl();
+var h=(location.hash||'').slice(1);var start=0;for(var i=0;i<pages.length;i++)if(pages[i].id===h)start=i;
+show(start);
+window.__manual={show:show,start:startDemo,stop:stopDemo,steps:STEPS,pages:pages,fit:fit};
+})();
+
+</script>
+</body>
+</html>
