@@ -315,20 +315,33 @@ def review_report(
             raise ApiError(403, "forbidden", "自分が提出したレポートは承認できません。")
         summary = verify_report_row(db, report, actor_id=principal.user_id)
         ai_insufficient = report.ai_assisted and summary["insufficient"] > 0
-        if summary["contradicted"] > 0 or summary["missing_claim_ids"] or ai_insufficient:
+        ai_unverified = report.ai_assisted and summary["unverified"] > 0
+        if (
+            summary["contradicted"] > 0
+            or summary["missing_claim_ids"]
+            or ai_insufficient
+            or ai_unverified
+        ):
             # 承認は拒否するが、検証結果（claim の判定・監査）は事実として残す。
             # ロールバックすると画面の判定が古いままになり、再検証の証跡も消える。
             db.commit()
+            reasons = []
+            if ai_unverified:
+                reasons.append("未検証（数値不一致）")
+            if ai_insufficient:
+                reasons.append("根拠不足")
+            message = (
+                "AI 支援レポートに" + "と".join(reasons) + "の主張があるため承認できません。"
+                if reasons
+                else "矛盾または欠落した参照主張があるレポートは承認できません。"
+            )
             raise ApiError(
                 409,
                 "approval_blocked",
-                (
-                    "AI 支援レポートに根拠不足の主張があるため承認できません。"
-                    if ai_insufficient and summary["contradicted"] == 0
-                    else "矛盾または欠落した参照主張があるレポートは承認できません。"
-                ),
+                message,
                 {
                     "contradicted": summary["contradicted"],
+                    "unverified": summary["unverified"],
                     "insufficient": summary["insufficient"],
                     "ai_assisted": report.ai_assisted,
                     "missing_claim_ids": summary["missing_claim_ids"],
@@ -336,7 +349,7 @@ def review_report(
                         i
                         for i in summary["issues"]
                         if i["verdict"] == "contradicted"
-                        or (report.ai_assisted and i["verdict"] == "insufficient")
+                        or (report.ai_assisted and i["verdict"] in {"insufficient", "unverified"})
                     ],
                 },
             )
