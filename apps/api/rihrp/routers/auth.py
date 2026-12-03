@@ -17,7 +17,7 @@ from ..auth import (
     get_principal,
     utcnow,
 )
-from ..cf_access import allowed_emails, verify_assertion
+from ..cf_access import email_allowed, verify_assertion
 from ..config import get_settings
 from ..db import get_db
 from ..errors import ApiError
@@ -164,7 +164,7 @@ def access_login(
             401, "access_assertion_invalid", "Cloudflare Access のトークンに email がありません。"
         )
 
-    if email not in allowed_emails(settings):
+    if not email_allowed(settings, email):
         _access_denied(db, request, "email_not_allowed", email=email)
         raise ApiError(403, "access_email_not_allowed", "このアカウントには利用権限がありません。")
 

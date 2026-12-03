@@ -137,3 +137,22 @@ def allowed_emails(settings: Settings) -> set[str]:
         for item in settings.cf_access_allowed_emails.split(",")
         if item.strip()
     }
+
+
+def email_allowed(settings: Settings, email: str) -> bool:
+    """完全一致に加え、``@domain`` 形式のエントリでドメイン全体を許可する。
+
+    例: ``kensan@example.com,@mirai-const.co.jp`` は
+    ``kensan@example.com`` と ``*@mirai-const.co.jp`` を許可する。
+    サブドメイン（``x@sub.mirai-const.co.jp``）は許可しない。
+    """
+    target = email.strip().lower()
+    if not target:
+        return False
+    for item in allowed_emails(settings):
+        if item.startswith("@"):
+            if target.endswith(item):
+                return True
+        elif item == target:
+            return True
+    return False
