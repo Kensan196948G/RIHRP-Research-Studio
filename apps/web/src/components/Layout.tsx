@@ -38,6 +38,10 @@ export function Layout() {
         </div>
 
         <nav className="nav" aria-label="メインナビゲーション">
+          <NavLink to="/studio" className={({ isActive }) => `nav-link ${isActive ? "is-active" : ""}`}>
+            <NavIcon name="home" />
+            <span className="nav-label">スタジオ</span>
+          </NavLink>
           <NavLink to="/dashboard" className={({ isActive }) => `nav-link ${isActive ? "is-active" : ""}`}>
             <NavIcon name="home" />
             <span className="nav-label">ダッシュボード</span>
