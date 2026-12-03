@@ -85,12 +85,17 @@ function csrfToken(): string {
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const method = (options.method ?? "GET").toUpperCase();
   const headers = new Headers(options.headers);
-  if (options.body) headers.set("Content-Type", "application/json");
+  // 本文なしの POST/PUT/PATCH/DELETE は Content-Length が付かず、Cloudflare 経由で
+  // chunked 扱いになり API の 411 (length_required) で拒否される。空の JSON を送る。
+  const body =
+    options.body ?? (method !== "GET" && method !== "HEAD" ? "{}" : undefined);
+  if (body) headers.set("Content-Type", "application/json");
   if (method !== "GET" && method !== "HEAD") headers.set("X-CSRF-Token", csrfToken());
   const response = await fetch(path, {
     ...options,
     method,
     headers,
+    body,
     credentials: "same-origin",
   });
   const isJson = (response.headers.get("content-type") ?? "").includes("application/json");
