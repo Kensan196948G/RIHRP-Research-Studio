@@ -233,22 +233,41 @@ journalctl --user -u rihrp-restore-check.service -n 50 --no-pager
    - 閾値は `RIHRP_MAX_BACKUP_AGE_HOURS` / `RIHRP_MAX_DISK_PCT` で変更できる
 3. 失敗時は `alert.sh` が `[synthetic]` として通知する
 
-### 7.1 アラート通知先（webhook）
+### 7.1 アラート通知先
 
-`~/.config/rihrp/rihrp.conf` に追記する。5 分チェックは毎回設定を読み直すため、**再起動は不要**:
+`~/.config/rihrp/rihrp.conf` に追記する。5 分チェックは毎回設定を読み直すため、**再起動は不要**。
+
+**ntfy（アカウント不要・推奨）**:
+
+```bash
+RIHRP_ALERT_WEBHOOK=https://ntfy.sh/<推測困難なトピック名>
+```
+
+- スマホアプリまたは `https://ntfy.sh/<topic>` を開いて購読する
+- 配信確認: `curl -sS "https://ntfy.sh/<topic>/json?poll=1"`
+- トピック名は実質的な秘密。漏れたら新しいトピックに変更する
+
+**Slack 互換 webhook**:
 
 ```bash
 RIHRP_ALERT_WEBHOOK=https://hooks.slack.com/services/...
 ```
 
-- ペイロード: `{"text": "[RIHRP] <source>: <message> (<timestamp>)"}`（Slack 互換）
-- 送信失敗は journal に残り、その回のチェックは失敗扱いになる
-- 動作確認（通知先にテスト送信）:
+- URL に `ntfy` を含まない場合は `{"text": "[RIHRP] <source>: <message> (<timestamp>)"}` を POST する
+
+**メール（msmtp）**:
 
 ```bash
-RIHRP_ALERT_WEBHOOK=<url> infra/native/alert.sh test "通知テスト"
+RIHRP_ALERT_EMAIL=you@example.com
 ```
 
+- `~/.msmtprc` の既定アカウントで送信する（未設定なら通知は失敗し journal に残る）
+- SMTP の資格情報は `~/.msmtprc`（600）に置き、リポジトリや会話に書かない
+
+共通:
+
+- 送信失敗は journal に残り、その回のチェックは失敗扱いになる
+- 動作確認: `RIHRP_ALERT_WEBHOOK=<url> infra/native/alert.sh test "通知テスト"`
 - **ホスト自体が落ちた場合はこの監視では検知できない**。別ホスト/外形サービスからの監視を併用する。
 
 ## 8. 監査ログの保持（365 日・削除は承認制）
