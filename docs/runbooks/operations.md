@@ -222,8 +222,8 @@ journalctl --user -u rihrp-restore-check.service -n 50 --no-pager
 | 同一ホストからの 5 分間隔チェック | 実装済み（`rihrp-healthcheck.timer`） |
 | 合成監視（同一ホスト） | 実装済み（`synthetic_check.sh`: 公開 URL・トンネル接続数・バックアップ鮮度・ディスク） |
 | 失敗時の記録（journal / alerts.log） | 実装済み（`alert.sh`） |
-| 外部合成監視（別ホスト・外形サービス） | **未実装**（ホスト全体の停止は検知できない。別ホストまたは外形サービスが必要） |
-| アラート配信 | `RIHRP_ALERT_WEBHOOK` 設定時に Slack 互換 JSON を POST（未設定時は journal と alerts.log のみ） |
+| 外部合成監視（Cloudflare Worker） | 実装済み（`rihrp-monitor`。5分cronで Access を通過して origin まで確認。詳細は 7.2） |
+| アラート配信 | メール（Cloudflare Email Routing）+ ntfy（補助）。ローカルは `RIHRP_ALERT_WEBHOOK` / `RIHRP_ALERT_EMAIL` |
 
 5 分チェックの内容（`rihrp-healthcheck.sh` が順に実行）:
 
@@ -268,7 +268,34 @@ RIHRP_ALERT_EMAIL=you@example.com
 
 - 送信失敗は journal に残り、その回のチェックは失敗扱いになる
 - 動作確認: `RIHRP_ALERT_WEBHOOK=<url> infra/native/alert.sh test "通知テスト"`
-- **ホスト自体が落ちた場合はこの監視では検知できない**。別ホスト/外形サービスからの監視を併用する。
+- **ホスト自体が落ちた場合**はこの監視では検知できない。7.2 の外部監視で補う。
+
+### 7.2 外部合成監視（Cloudflare Worker）
+
+Cloudflare のエッジ（ホストの外）から 5 分ごとに origin の `/readyz` を確認する。
+Access のサービスドメインで Access を通過するため、Cloudflare の前段だけでなく
+**`rihrp.service` と DB まで到達しているか**を外部から検証できる。
+
+| 項目 | 値 |
+|---|---|
+| Worker | `rihrp-monitor`（実装: `infra/cloudflare/rihrp-monitor/`） |
+| cron | `*/5 * * * *` |
+| 確認先 | `https://research.mirai-dx-platform.com/readyz` |
+| 認証 | Access サービスドメイン（Client ID / Secret は Worker secret） |
+| Access ポリシー | `rihrp-external-monitor`（decision `non_identity`。既存 `rihrp-allow` とは独立） |
+| 状態 | Workers KV `RIHRP_MONITOR.status`（`up` / `down`） |
+| 通知 | メール（Cloudflare Email Routing `send_email`）+ ntfy（補助） |
+| 手動確認 | `https://rihrp-monitor.kensan1969.workers.dev/`（`?diag=1` / `?notify=1`） |
+
+- 通知は **障害の発生時と復旧時のみ**（KV の状態遷移で判定）。5 分ごとのスパムはしない。
+- 秘密は `wrangler secret put` で設定し、リポジトリに置かない:
+  `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET` / `NTFY_URL`
+- 送信元は `alerts@mirai-dx-platform.com`（Email Routing のゾーン）。
+- **サービスドメインは 1 年で失効**する。更新時は Cloudflare で再発行し、Worker の secret を
+  更新して `wrangler deploy`（secret 変更はデプロイしないと反映されない）。
+- ntfy は無料枠の日次上限（HTTP 429）に当たることがあるため、メールを主経路とする。
+- 安定後は `workers_dev = false` にして cron 専用にすることを検討する（手動確認用の
+  `?diag=1` / `?notify=1` は使えなくなる）。
 
 ## 8. 監査ログの保持（365 日・削除は承認制）
 

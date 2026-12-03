@@ -1,0 +1,23 @@
+name = "rihrp-monitor"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "RIHRP_MONITOR"
+id = "e1d9d1a980524d0ca560a2bebe33c30a"
+
+[vars]
+PROBE_URL = "https://research.mirai-dx-platform.com/readyz"
+ALERT_EMAIL = "kensan1969@gmail.com"
+EMAIL_FROM = "alerts@mirai-dx-platform.com"
+
+[[send_email]]
+name = "SEND_EMAIL"
+allowed_destination_addresses = ["kensan1969@gmail.com"]
+
+[observability]
+enabled = true
