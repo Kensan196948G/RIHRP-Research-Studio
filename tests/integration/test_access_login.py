@@ -192,6 +192,29 @@ def test_access_login_provisions_when_enabled(
     assert created is not None
 
 
+def test_access_login_provisions_domain_user(
+    client: TestClient, users: dict[str, str], access_env: None, signing_key, monkeypatch
+) -> None:
+    monkeypatch.setenv("RIHRP_CF_ACCESS_ALLOWED_EMAILS", "@test.local")
+    monkeypatch.setenv("RIHRP_CF_ACCESS_PROVISION", "true")
+    get_settings.cache_clear()
+
+    response = client.get(
+        "/api/auth/access",
+        headers={
+            "Cf-Access-Jwt-Assertion": make_token(signing_key, email="domain-user@test.local")
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["user"]["role"] == "viewer"
+    with SessionLocal() as db:
+        created = db.execute(
+            select(User).where(User.email == "domain-user@test.local")
+        ).scalar_one_or_none()
+    assert created is not None
+
+
 def test_access_login_requires_loopback_when_configured(
     client: TestClient, users: dict[str, str], access_env: None, signing_key, monkeypatch
 ) -> None:

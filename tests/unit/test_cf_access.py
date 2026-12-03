@@ -130,6 +130,18 @@ def test_allowed_emails_parsing():
     assert cf_access.allowed_emails(settings) == {"a@example.com", "b@example.com"}
 
 
+def test_email_allowed_supports_domain_suffix():
+    settings = make_settings(cf_access_allowed_emails="a@example.com,@mirai-const.co.jp")
+    assert cf_access.email_allowed(settings, "a@example.com") is True
+    assert cf_access.email_allowed(settings, "person@mirai-const.co.jp") is True
+    assert cf_access.email_allowed(settings, "PERSON@MIRAI-CONST.CO.JP") is True
+    # サブドメインは許可しない
+    assert cf_access.email_allowed(settings, "person@sub.mirai-const.co.jp") is False
+    # 別ドメインの個人メールは許可しない
+    assert cf_access.email_allowed(settings, "person@example.com") is False
+    assert cf_access.email_allowed(settings, "") is False
+
+
 def test_verify_assertion_rejects_alg_none(monkeypatch):
     _, jwks = make_key()
     monkeypatch.setattr(cf_access, "_fetch_jwks", lambda _settings: jwks)
