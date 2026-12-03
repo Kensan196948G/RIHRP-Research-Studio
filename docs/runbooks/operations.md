@@ -9,6 +9,7 @@
 | 設定 | `~/.config/rihrp/rihrp.conf`（リポジトリ外。`chmod 600`） |
 | ログ | `journalctl --user -u rihrp.service -f` |
 | ヘルス | `infra/native/health_check.sh` または `curl -fsS http://127.0.0.1:18110/readyz` |
+| 整合性 | `infra/native/release_integrity_check.sh`（manifest 一致・`.venv` 存在・import・unit の ExecStart 一致） |
 
 ```bash
 systemctl --user status rihrp.service
@@ -42,6 +43,14 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://research.mirai-dx-platform.com
   この構成では `tests/e2e/preview_smoke.py` は `http://127.0.0.1` では Cookie が Secure のため 401、Access 配下の `https://` では未認証 302 となり、**どちらも実行できない**（スクリプトは Access の資格情報を持たない）。
   本番の確認は Access 認証後のブラウザで行い、スモークは開発・プレビュー環境（`RIHRP_COOKIE_SECURE=false`）でのみ使う。
 - 公開 DNS・custom domain・Access の変更は組織方針の高リスク変更（Approval PR + ユーザーの明示 Y/N）。
+- cloudflared の edge discovery は systemd-resolved（127.0.0.53）の一時タイムアウトで
+  `Failed to refresh DNS local resolver` を出すことがある（2026-12-02 に断続発生）。
+  unit の ExecStart に `--dns-resolver-addrs 192.168.0.1:53 --dns-resolver-addrs 1.1.1.1:53`
+  を明示し、ルーターと予備リゾルバを直接使う（2026-12-03 適用。変更前の unit は
+  `rihrp-cloudflared.service.bak-20261203-082959`）。変更後は
+  `journalctl --user -u rihrp-cloudflared.service | grep 'Registered tunnel connection'` で
+  4 コネクションの再登録を確認する。**再起動は約 30 秒の全断を伴う**
+  （2026-12-03 実測: 08:30:00〜08:30:30。旧プロセスの drain に約 30 秒）。利用時間帯を避けて行う。
 
 ### 1.1.1 Access 自動ログイン（JWT 検証）
 
@@ -65,6 +74,37 @@ RIHRP_CF_ACCESS_PROVISION=false
   パスワードログイン（`/api/auth/login`）はそのまま使える。
 - 注意: 許可 email が空のときは全拒否（fail closed）。ユーザーは `users.email` と Access の email を一致させる。
   未登録ユーザーを自動作成する場合は `RIHRP_CF_ACCESS_PROVISION=true`（既定ロール `viewer`）を明示する。
+
+## 1.2 release 整合性チェックと `.venv` 復旧
+
+release の `manifest.json` はソースとビルド成果物のみを対象にし、**`.venv` を含まない**。
+そのためホーム復元などで release 配下の `.venv` が消えても配備前検査では検知できず、
+`systemctl --user start` 時の `status=203/EXEC` で初めて判明する
+（2026-11-28 のホーム復元で全 release の `.venv` が欠落し、11-28〜12-03 ダウン）。
+
+復元直後・ホスト再起動前・起動前には、読み取り専用の整合性チェックを実行する:
+
+```bash
+infra/native/release_integrity_check.sh          # 0=健全 / 1=異常（理由を stderr）
+```
+
+`.venv` が無い場合は、ビルド手順（`tools/release_build.py`）と同じ方法で再作成する:
+
+```bash
+REL="$(readlink -f "$HOME/.local/share/rihrp/current")"
+python3 -m venv --copies "$REL/.venv"
+uv pip sync --require-hashes \
+  --python "$REL/.venv/bin/python" "$REL/requirements-production.txt"
+
+systemctl --user start rihrp.service
+systemctl --user start rihrp-healthcheck.service   # 復旧確認（失敗時は alert.sh が記録）
+```
+
+- `uv pip sync` は `--require-hashes` 付き。キャッシュがあれば数秒で完了する。
+- unit が `disabled` だとホスト再起動後に復帰しない。`systemctl --user is-enabled rihrp.service`
+  が `enabled` であることを確認する（2026-12-03 に有効化済み）。
+- 失敗が続くと `Restart=on-failure` で再試行を繰り返す。`systemctl --user --failed` と
+  `journalctl --user -u rihrp.service` で `203/EXEC` を早期に確認する。
 
 ## 2. 配備
 
@@ -160,6 +200,7 @@ journalctl --user -u rihrp-restore-check.service -n 50 --no-pager
 
 | 症状 | 確認 | 対応 |
 |---|---|---|
+| 起動直後に停止（`status=203/EXEC`） | `infra/native/release_integrity_check.sh`、release の `.venv` の有無 | 上記 1.2 の手順で `.venv` を再作成し再起動 |
 | `/readyz` が 503 `database_unreachable` | `pg_isready`、PostgreSQL のログ | PostgreSQL 起動、接続情報の確認 |
 | `/readyz` が 503 `migration_pending` | `alembic current` | `alembic upgrade head` 後に再起動 |
 | 承認が 409 `approval_blocked` | レポートの検証サマリ、矛盾クレーム | 根拠の修正（引用の修正 or 出典の再登録）後に再検証 |
