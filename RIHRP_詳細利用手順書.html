@@ -1183,7 +1183,7 @@ var ALLY=YOMI.concat(BASE_YOMI).filter(function(x){return x&&x[0]}).sort(functio
 function yomi(s){var all=ALLY;for(var i=0;i<all.length;i++){s=s.split(all[i][0]).join(all[i][1])}return s.replace(/[「」『』（）()【】]/g,' ')}
 function splitSent(t){var out=[],buf='';for(var i=0;i<t.length;i++){buf+=t[i];if('。！？!?'.indexOf(t[i])>=0){out.push(buf.trim());buf=''}}if(buf.trim())out.push(buf.trim());return out}
 
-var D={running:false,paused:false,idx:0,si:0,sents:[],audio:store.get(KEY+'.audio','1')==='1',cap:store.get(KEY+'.cap','1')==='1',rate:parseFloat(store.get(KEY+'.rate','1'))||1,voiceURI:store.get(KEY+'.voice',''),voice:null,token:0,timer:null,watch:null,raf:null,target:null,bRatio:0,t0:0,est:0};
+var D={running:false,paused:false,idx:0,si:0,sents:[],audio:store.get(KEY+'.audio','1')==='1',cap:store.get(KEY+'.cap','1')==='1',rate:parseFloat(store.get(KEY+'.rate','1'))||1,voiceURI:store.get(KEY+'.voice2',''),voice:null,token:0,timer:null,watch:null,raf:null,target:null,bRatio:0,t0:0,est:0};
 var sub=$('#sub'),dStep=$('#dStep'),dNote=$('#dNote'),dVoice=$('#dVoice'),dProg=$('#dProg');
 var demoBtn=$('#demoBtn'),demoLbl=$('#demoLbl');
 var bPause=$('#dPause'),bAudio=$('#dAudio'),bCap=$('#dCap'),sRate=$('#dRate'),sVoice=$('#dVoiceSel');
@@ -1192,23 +1192,26 @@ var hasTTS=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window)
 var inFrame=false;try{inFrame=window.self!==window.top}catch(e){inFrame=true}
 
 /* voice selection: prefer natural female Japanese voices */
-var FEMALE=[/Nanami/i,/Aoi/i,/Mayu/i,/Shiori/i,/Google\s*日本語/i,/Kyoko/i,/O-?ren/i,/Haruka/i,/Ayumi/i,/Sayaka/i,/Hikari/i,/Mizuki/i,/Female/i,/女性/];
+var FEMALE=[/Nanami|七海/i,/Aoi/i,/Mayu/i,/Shiori/i,/Google\s*日本語/i,/Kyoko/i,/O-?ren/i,/Haruka/i,/Ayumi/i,/Sayaka/i,/Hikari/i,/Mizuki/i,/Female/i,/女性/];
 var MALE=/Ichiro|Keita|Otoya|Hattori|Daichi|Naoki|Takumi|Kenji|Hiroshi|Male|男性/i;
 function jaVoices(){if(!hasTTS)return[];return (speechSynthesis.getVoices()||[]).filter(function(v){return /^ja(-|_|$)/i.test(v.lang)||/japan|日本/i.test(v.name)})}
 function rank(v){var n=v.name+' '+(v.voiceURI||'');if(MALE.test(n))return 900;for(var i=0;i<FEMALE.length;i++){if(FEMALE[i].test(n))return i*10-(/Natural|Online|Neural/i.test(n)?5:0)}return 500-(/Natural|Online|Neural/i.test(n)?5:0)}
+function vName(v){if(!v)return '';var n=v.name;return (/Nanami|七海/i.test(n)?'七海（Nanami）':n.replace(/Microsoft\s*/,'').replace(/\s*-\s*Japanese.*$/,'').replace(/\s*\((Natural)\)/,'').replace(/\s*Online/,''))+(/Online|Natural|Neural/i.test(n)?'・高品質':'')}
+function isNanami(v){return !!v&&/Nanami|七海/i.test(v.name)}
 function refreshVoices(){
   var vs=jaVoices().sort(function(a,b){return rank(a)-rank(b)});
   sVoice.innerHTML='';
   if(!vs.length){var o=document.createElement('option');o.textContent=hasTTS?'日本語音声なし（字幕のみ）':'音声合成に非対応';o.value='';sVoice.appendChild(o);D.voice=null;dVoice.textContent='音声：字幕のみで再生';return}
-  vs.forEach(function(v){var o=document.createElement('option');o.value=v.voiceURI;o.textContent=(rank(v)<200?'♀ ':MALE.test(v.name)?'♂ ':'')+v.name.replace(/Microsoft\s*/,'').replace(/\s*-\s*Japanese.*$/,'');sVoice.appendChild(o)});
+  vs.forEach(function(v){var o=document.createElement('option');o.value=v.voiceURI;o.textContent=(rank(v)<200?'♀ ':MALE.test(v.name)?'♂ ':'')+vName(v)+(isNanami(v)?'（既定）':'');sVoice.appendChild(o)});
   var bad=D.badVoices||{};var ok=vs.filter(function(v){return !bad[v.voiceURI]});if(!ok.length)ok=vs;
   var curURI=D.voice?D.voice.voiceURI:'';
   var pick=ok.filter(function(v){return v.voiceURI===curURI})[0]||ok.filter(function(v){return v.voiceURI===D.voiceURI})[0]||ok[0];
-  D.voice=pick;sVoice.value=pick.voiceURI;dVoice.textContent='ナレーター：'+pick.name+'（日本語音声 '+vs.length+'件）';
+  D.voice=pick;sVoice.value=pick.voiceURI;dVoice.textContent='ナレーター：'+vName(pick)+'（日本語音声 '+vs.length+'件）';
+  D.hasNanami=vs.some(isNanami);
 }
 if(hasTTS){refreshVoices();if(speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',refreshVoices);else speechSynthesis.onvoiceschanged=refreshVoices;setTimeout(refreshVoices,600);setTimeout(refreshVoices,2000)}
 else refreshVoices();
-sVoice.addEventListener('change',function(){var v=jaVoices().filter(function(x){return x.voiceURI===sVoice.value})[0];if(v){if(D.badVoices)delete D.badVoices[v.voiceURI];D.okVoice=false;D.voice=v;D.voiceURI=v.voiceURI;store.set(KEY+'.voice',v.voiceURI);dVoice.textContent='ナレーター：'+v.name;if(D.running&&!D.paused)replaySentence()}});
+sVoice.addEventListener('change',function(){var v=jaVoices().filter(function(x){return x.voiceURI===sVoice.value})[0];if(v){if(D.badVoices)delete D.badVoices[v.voiceURI];D.okVoice=false;D.voice=v;D.voiceURI=v.voiceURI;store.set(KEY+'.voice2',v.voiceURI);dVoice.textContent='ナレーター：'+vName(v);if(D.running&&!D.paused)replaySentence()}});
 
 function note(m){dNote.textContent=m;clearTimeout(note.t);note.t=setTimeout(function(){dNote.textContent=''},7000)}
 function syncCtl(){
@@ -1304,7 +1307,7 @@ function speakSentence(){
     u.onboundary=function(ev){if(tok!==D.token)return;if(typeof ev.charIndex==='number')D.bRatio=Math.min(.97,(ev.charIndex+(ev.charLength||1))/said.length)};
     u.onend=function(){if(tok!==D.token)return;if(!started&&!D.okVoice&&tries<2&&switchVoice()){attempt();return}done()};
     u.onerror=function(ev){if(tok!==D.token)return;var e=ev&&ev.error;if(e==='interrupted'||e==='canceled')return;
-      if(tries<2&&switchVoice()){note('声「'+(D.voice?D.voice.name:'')+'」に切り替えて再生します。');attempt();return}
+      if(tries<2&&switchVoice()){note('声「'+vName(D.voice)+'」に切り替えて再生します。');attempt();return}
       speechFailed(e);D.timer=setTimeout(done,D.est*1000)};
     try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){speechFailed('exception');D.timer=setTimeout(done,D.est*1000);return}
     /* silent-failure watchdog: speech never started */
@@ -1314,7 +1317,7 @@ function speakSentence(){
       try{speechSynthesis.cancel()}catch(e){}
       if(tries<2&&switchVoice()){attempt();return}
       speechFailed('no-start');done();
-    },D.okVoice?(D.est*2.6+5)*1000:4500);
+    },D.okVoice?(D.est*2.6+5)*1000:(D.voice&&!D.voice.localService?9000:4500));
     if(D.okVoice){clearTimeout(D.watch);D.watch=setTimeout(function(){if(tok===D.token){try{speechSynthesis.cancel()}catch(e){}done()}},(D.est*2.6+5)*1000)}
   };
   attempt();
@@ -1324,7 +1327,7 @@ function switchVoice(){
   var cur=D.voice?D.voice.voiceURI:'';D.badVoices=D.badVoices||{};if(cur)D.badVoices[cur]=1;
   var vs=jaVoices().filter(function(v){return !D.badVoices[v.voiceURI]}).sort(function(a,b){return (b.localService?1:0)-(a.localService?1:0)||rank(a)-rank(b)});
   if(!vs.length)return false;
-  D.voice=vs[0];sVoice.value=D.voice.voiceURI;dVoice.textContent='ナレーター：'+D.voice.name;return true;
+  D.voice=vs[0];sVoice.value=D.voice.voiceURI;dVoice.textContent='ナレーター：'+vName(D.voice);return true;
 }
 function speechFailed(code){
   D.ttsDead=true;
@@ -1350,7 +1353,8 @@ function startDemo(fromPage){
   document.body.classList.add('demo-on');
   demoBtn.classList.add('run');demoLbl.textContent='解説を停止';demoBtn.querySelector('use').setAttribute('href','#i-stop');
   syncCtl();
-  if(hasTTS){refreshVoices();unlockSpeech()}
+  if(hasTTS){D.badVoices={};D.okVoice=false;D.voice=null;refreshVoices();unlockSpeech();
+    if(D.audio&&jaVoices().length&&!D.hasNanami)note('既定の声「七海（Nanami）」はこのブラウザにありません。Microsoft Edge で開くと七海の声で再生します（今は「'+vName(D.voice)+'」で再生）。')}
   D._failNoted=false;D.ttsDead=false;
   setTimeout(function(){fit();applyStep()},60);
 }
@@ -1367,7 +1371,7 @@ function testVoice(){
   var u=new SpeechSynthesisUtterance('音声テストです。この声が聞こえれば、自動解説の音声は正常です。');
   u.lang='ja-JP';if(D.voice)u.voice=D.voice;u.rate=D.rate;u.volume=1;window.__rihrpTest=u;
   var ok=false;
-  u.onstart=function(){ok=true;D.okVoice=true;note('再生中：'+(D.voice?D.voice.name:'既定の声')+'（日本語音声 '+n+'件）')};
+  u.onstart=function(){ok=true;D.okVoice=true;note('再生中：'+(D.voice?vName(D.voice):'既定の声')+'（日本語音声 '+n+'件）'+(D.hasNanami?'':'。七海（Nanami）は Microsoft Edge で利用できます'))};
   u.onerror=function(ev){note('音声テストに失敗しました（'+(ev&&ev.error||'error')+'）。日本語音声 '+n+'件。別の声を選んで再度お試しください。')};
   try{speechSynthesis.speak(u)}catch(e){}
   setTimeout(function(){if(!ok)note(inFrame?'音声が始まりません。プレビュー画面ではなく、ダウンロードしたファイルを Edge か Chrome で直接開いてください。':n?'音声が始まりません。音量・ミュート設定を確認するか、右の声の一覧から別の声（ローカルの声）を選んでください。':'日本語の音声が見つかりません。Edge で開くか、Windows の設定で日本語の音声を追加してください。')},4000);
