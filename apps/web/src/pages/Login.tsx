@@ -13,7 +13,7 @@ export function LoginPage() {
   const { user, loading, login, accessEnabled, accessError, accessLogin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState("editor@rihrp.local");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
